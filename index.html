@@ -53,7 +53,8 @@ button{font-family:inherit;border:0;background:none;padding:0;margin:0;color:inh
 .login-card{width:100%;max-width:340px}
 .login-logo{width:54px;height:54px;border-radius:16px;background:#1c2a24;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
 .login-title{font-size:24px;font-weight:600;margin:0;letter-spacing:.01em}
-.login-sub{font-size:13px;color:var(--muted);margin:7px 0 26px}
+.login-sub{font-size:13px;color:var(--muted);margin:7px 0 24px}
+.login-pw{margin-top:10px}
 .login-input{width:100%;height:52px;border-radius:13px;border:1.5px solid transparent;background:#fff;padding:0 16px;font-size:17px;outline:0;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .login-input::placeholder{color:#a6ada8;font-size:15px}
 .login-input:focus{border-color:#1c2a24}
@@ -240,6 +241,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;white-space:
 .menu-row{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;text-align:left}
 .menu-row + .menu-row{border-top:1px solid var(--line)}
 .menu-row:active{background:#f7f8f4}
+.menu-row.static:active{background:transparent}
 .menu-ico{width:30px;height:30px;border-radius:9px;background:#f1f2ee;color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex:none}
 .menu-ico svg{width:16px;height:16px}
 .menu-label{font-size:14px;font-weight:500;color:var(--ink);flex:1}
@@ -272,13 +274,6 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
 .ip-text{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ip-prof{font-weight:600;font-variant-numeric:tabular-nums}
 .ip-more{font-size:12px;color:var(--muted);padding:9px 0;border-top:1px solid var(--line)}
-.ver-list{background:#f7f8f4;border-radius:14px;overflow:hidden;margin-top:6px}
-.ver-row{display:flex;align-items:center;gap:9px;padding:15px 15px}
-.ver-row + .ver-row{border-top:1px solid var(--line)}
-.ver-num{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ink)}
-.ver-row.cur .ver-num{color:var(--accent)}
-.ver-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
-.cl-now{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500}
 #bdTop{z-index:80}
 #sheetTop{z-index:90}
 
@@ -324,10 +319,11 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
       </div>
       <h1 class="login-title">面料进度表</h1>
-      <p class="login-sub">使用手机号登录</p>
-      <input id="phoneInput" class="login-input" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel">
+      <p class="login-sub">使用账号和密码登录</p>
+      <input id="phoneInput" class="login-input" type="tel" inputmode="numeric" maxlength="11" placeholder="手机号（账号）" autocomplete="username">
+      <input id="passwordInput" class="login-input login-pw" type="password" placeholder="密码" autocomplete="current-password">
       <div id="loginErr" class="login-err"></div>
-      <button type="submit" class="login-btn">进入</button>
+      <button type="submit" class="login-btn">登录</button>
     </form>
   </section>
 
@@ -360,6 +356,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       <button type="button" class="sort-chip" data-sort="date">日期<span class="arrow">↓</span></button>
       <button type="button" class="sort-chip" data-sort="customer">客户<span class="arrow">↑</span></button>
       <button type="button" class="sort-chip" data-sort="owner">担当<span class="arrow">↑</span></button>
+      <button type="button" class="sort-chip" data-sort="fabricFactory">面料厂<span class="arrow">↑</span></button>
       <span id="countText" class="count"></span>
     </div>
     <div class="filterbar" id="filterBar"></div>
@@ -410,6 +407,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   'use strict';
 
   var ADMIN_PHONE = '13867393701';
+  var ADMIN_PASS = 'Yolanda';
+  var MEMBER_PASS = '663701';
   var K_ORDERS = 'fabric.orders.v1';
   var K_SESSION = 'fabric.session.v1';
   var NEW_ID = '__new__';
@@ -424,17 +423,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/></svg>'
   };
 
-  var APP_VERSION = '1.4.3';
-  var CHANGELOG = [
-    {ver: '1.4.3', time: '2026-12-16 20:58'},
-    {ver: '1.4.2', time: '2026-12-16 20:55'},
-    {ver: '1.4.1', time: '2026-12-16 20:50'},
-    {ver: '1.4.0', time: '2026-12-16 20:15'},
-    {ver: '1.3.0', time: '2026-12-16 20:05'},
-    {ver: '1.2.0', time: '2026-12-15 16:02'},
-    {ver: '1.1.0', time: '2026-12-15 15:30'},
-    {ver: '1.0.0', time: '2026-12-15 15:08'}
-  ];
+  var APP_VERSION = '1.5.1';
 
   var state = {
     session: null,
@@ -491,7 +480,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     return p.slice(0, 3) + '****' + p.slice(-4);
   }
   function profitOf(o){
-    return round2(num(o.settleMeters) * num(o.settlePrice) - num(o.shipped) * num(o.costPrice));
+    return round2((num(o.settleMeters) * num(o.settlePrice) - num(o.shipped) * num(o.costPrice) - num(o.otherCost)) * 0.97);
   }
   function profitClass(p){
     return p > 0.004 ? 'pos' : (p < -0.004 ? 'neg' : 'zero');
@@ -554,7 +543,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     id: {label: 'NF 单号', defDir: 1},
     date: {label: '日期', defDir: -1},
     customer: {label: '客户', defDir: 1},
-    owner: {label: '担当', defDir: 1}
+    owner: {label: '担当', defDir: 1},
+    fabricFactory: {label: '面料厂', defDir: 1}
   };
 
   function sortOrders(list){
@@ -587,7 +577,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
 
   /* ---------- seed ---------- */
   function seedOrders(){
-    return [
+    var list = [
       { id:'NF0011', date:'2026-12-03', owner:'陈', customer:'杭州青禾', fabricOwner:'李', fabricName:'32支精梳棉',
         qty:1200, items:[{color:'本白', meters:800},{color:'藏青', meters:400}],
         shipped:980, costPrice:38.5, settleMeters:950, settlePrice:45.2,
@@ -629,6 +619,9 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         shipped:0, costPrice:38.5, settleMeters:0, settlePrice:0,
         fabricFactory:'绍兴华纺', garmentFactory:'嘉兴雅制', remark:'新单，预计 18 号出货。' }
     ];
+    var extra = {'NF0011': 200, 'NF0013': 120, 'NF0016': 300};
+    list.forEach(function(o){ o.otherCost = extra[o.id] || 0; });
+    return list;
   }
 
   /* ---------- storage ---------- */
@@ -701,6 +694,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         '<td class="num">' + fmtNum(o.costPrice) + '</td>' +
         '<td class="num">' + fmtNum(o.settleMeters) + '</td>' +
         '<td class="num">' + fmtNum(o.settlePrice) + '</td>' +
+        '<td class="num">' + fmtNum(o.otherCost) + '</td>' +
         '<td>' + esc(o.fabricFactory || '') + '</td>' +
         '<td>' + esc(o.garmentFactory || '') + '</td>' +
         '<td class="num profit-cell ' + profitClass(p) + '">' + money(p) + '</td>' +
@@ -710,7 +704,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     return '<div class="table-wrap"><table class="grid">' +
       '<thead><tr>' +
         '<th class="sticky-col">NF单号</th><th>日期</th><th>担当</th><th>客户</th><th>面料担当</th><th>面料名称</th>' +
-        '<th class="num amber">下单数</th><th class="num">发货数</th><th class="num">进价</th><th class="num">结账米数</th><th class="num">结账价</th>' +
+        '<th class="num amber">下单数</th><th class="num">发货数</th><th class="num">进价</th><th class="num">结账米数</th><th class="num">结账价</th><th class="num">其他费用</th>' +
         '<th>面料厂</th><th>服装厂</th><th class="num">利润</th><th>备注</th>' +
       '</tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
@@ -849,6 +843,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         '<div class="profit-side">' +
           '<div>结账收入 <span id="revTxt">' + fmtNum(revNow) + '</span></div>' +
           '<div>发货成本 <span id="costTxt">' + fmtNum(costNow) + '</span></div>' +
+          '<div>其他费用 <span id="otherTxt">' + fmtNum(round2(num(o.otherCost))) + '</span></div>' +
         '</div>' +
       '</div>' +
 
@@ -872,6 +867,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         fieldBox('进价', 'costPrice', true) +
         fieldBox('结账米数', 'settleMeters', true) +
         fieldBox('结账价', 'settlePrice', true) +
+        fieldBox('其他费用', 'otherCost', true, {full: true}) +
       '</div>' +
 
       '<div class="section-label">工厂</div>' +
@@ -907,9 +903,10 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       big.textContent = money(p);
       big.className = 'profit-big ' + profitClass(p);
     }
-    var rev = $('#revTxt'), cost = $('#costTxt');
+    var rev = $('#revTxt'), cost = $('#costTxt'), oth = $('#otherTxt');
     if(rev) rev.textContent = fmtNum(round2(num(o.settleMeters) * num(o.settlePrice)));
     if(cost) cost.textContent = fmtNum(round2(num(o.shipped) * num(o.costPrice)));
+    if(oth) oth.textContent = fmtNum(round2(num(o.otherCost)));
   }
 
   function currentOrder(){
@@ -969,8 +966,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       id: newId, date: todayISO(), owner: o.owner || '', customer: o.customer || '',
       fabricOwner: o.fabricOwner || '', fabricName: o.fabricName || '',
       qty: 0, items: [], shipped: '', costPrice: isEmpty(o.costPrice) ? '' : o.costPrice,
-      settleMeters: '', settlePrice: '', fabricFactory: o.fabricFactory || '',
-      garmentFactory: o.garmentFactory || '', remark: ''
+      settleMeters: '', settlePrice: '', otherCost: isEmpty(o.otherCost) ? '' : o.otherCost,
+      fabricFactory: o.fabricFactory || '', garmentFactory: o.garmentFactory || '', remark: ''
     });
   }
 
@@ -998,6 +995,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       costPrice: round2(num(d.costPrice)),
       settleMeters: round2(num(d.settleMeters)),
       settlePrice: round2(num(d.settlePrice)),
+      otherCost: round2(num(d.otherCost)),
       fabricFactory: String(d.fabricFactory || '').trim(),
       garmentFactory: String(d.garmentFactory || '').trim(),
       remark: String(d.remark || '').trim()
@@ -1099,7 +1097,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         menuRows += menuRowHTML('import', ICON.upload, '导入 Excel', '');
       }
       menuRows += menuRowHTML('export', ICON.download, '导出 PDF', visibleOrders().length + ' 单');
-      menuRows += menuRowHTML('versions', ICON.info, '版本记录', 'v' + APP_VERSION);
+      menuRows += menuRowHTML('', ICON.info, '版本', 'v' + APP_VERSION);
       body.innerHTML = '<div class="me-card">' +
           '<div class="me-avatar">' + (admin ? '管' : esc(p.slice(-2))) + '</div>' +
           '<div><div class="me-phone">' + esc(maskPhone(p)) + '</div>' +
@@ -1191,17 +1189,19 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
 
   /* ---------- menu / top sheet ---------- */
   function menuRowHTML(act, icon, label, meta){
-    return '<button type="button" class="menu-row" data-menu-act="' + act + '">' +
-      '<span class="menu-ico">' + icon + '</span>' +
+    var inner = '<span class="menu-ico">' + icon + '</span>' +
       '<span class="menu-label">' + label + '</span>' +
-      (meta ? '<span class="menu-meta">' + esc(meta) + '</span>' : '') +
+      (meta ? '<span class="menu-meta">' + esc(meta) + '</span>' : '');
+    if(!act){
+      return '<div class="menu-row static">' + inner + '</div>';
+    }
+    return '<button type="button" class="menu-row" data-menu-act="' + act + '">' + inner +
       '<svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
     '</button>';
   }
 
   function onMenuAct(act){
     if(act === 'import'){ openTopImport(); }
-    else if(act === 'versions'){ openTopVersions(); }
     else if(act === 'export'){
       var list = visibleOrders();
       if(!list.length){ toast('暂无数据可导出'); return; }
@@ -1212,11 +1212,6 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
 
   function openTopImport(){
     state.top = {type: 'import', step: 'pick', fileName: '', fileSize: 0, result: null, error: ''};
-    renderTopSheet();
-    showOverlay('#sheetTop', '#bdTop');
-  }
-  function openTopVersions(){
-    state.top = {type: 'versions'};
     renderTopSheet();
     showOverlay('#sheetTop', '#bdTop');
   }
@@ -1233,19 +1228,6 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     var inner = document.querySelector('#sheetTop .sheet-inner');
     var head = $('#topHead'), body = $('#topBody'), foot = $('#topFoot');
     var closeBtn = '<button type="button" class="close-btn" data-close="top" aria-label="关闭">' + ICON.close + '</button>';
-
-    if(t.type === 'versions'){
-      head.innerHTML = '<div class="oh-main"><div class="sh-title">版本记录</div><div class="sh-sub">当前 v' + APP_VERSION + '</div></div>' + closeBtn;
-      body.innerHTML = '<div class="ver-list">' + CHANGELOG.map(function(c, i){
-        return '<div class="ver-row' + (i === 0 ? ' cur' : '') + '">' +
-          '<span class="ver-num">v' + esc(c.ver) + '</span>' +
-          (i === 0 ? '<span class="cl-now">当前</span>' : '') +
-          '<span class="ver-time">' + esc(c.time) + '</span>' +
-        '</div>';
-      }).join('') + '</div>';
-      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
-      return;
-    }
 
     /* import */
     head.innerHTML = '<div class="oh-main"><div class="sh-title">导入 Excel</div><div class="sh-sub">.xlsx / .csv</div></div>' + closeBtn;
@@ -1269,7 +1251,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     }
     if(t.step === 'result' && t.result){
       var res = t.result;
-      var FIELD_LABEL = {id:'单号', date:'日期', owner:'担当', customer:'客户', fabricOwner:'面料担当', fabricName:'面料名称', qty:'下单数', shipped:'发货数', costPrice:'进价', settleMeters:'结账米数', settlePrice:'结账价', fabricFactory:'面料厂', garmentFactory:'服装厂', remark:'备注'};
+      var FIELD_LABEL = {id:'单号', date:'日期', owner:'担当', customer:'客户', fabricOwner:'面料担当', fabricName:'面料名称', qty:'下单数', shipped:'发货数', costPrice:'进价', settleMeters:'结账米数', settlePrice:'结账价', otherCost:'其他费用', fabricFactory:'面料厂', garmentFactory:'服装厂', remark:'备注'};
       var cols = [];
       Object.keys(FIELD_LABEL).forEach(function(k){
         if(res.map[k] !== undefined){
@@ -1319,6 +1301,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     [/^(进价|成本价|成本|单价)$/, 'costPrice'],
     [/^(结账米数|结帐米数|结算米数|结账数量|结帐数量)$/, 'settleMeters'],
     [/^(结账价|结帐价|结算价|结账单价|结帐单价)$/, 'settlePrice'],
+    [/^(其他费用|其它费用|其他费|其它费|杂费|额外费用)$/, 'otherCost'],
     [/^(面料厂|面料厂家|坯布厂)$/, 'fabricFactory'],
     [/^(服装厂|服装厂家|成衣厂)$/, 'garmentFactory'],
     [/^(备注|说明|备注说明)$/, 'remark']
@@ -1327,6 +1310,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     ['面料担当', 'fabricOwner'], ['面料厂', 'fabricFactory'], ['服装厂', 'garmentFactory'],
     ['面料名称', 'fabricName'], ['结账米数', 'settleMeters'], ['结帐米数', 'settleMeters'], ['结算米数', 'settleMeters'],
     ['结账价', 'settlePrice'], ['结帐价', 'settlePrice'], ['结算价', 'settlePrice'],
+    ['其他费用', 'otherCost'], ['其它费用', 'otherCost'], ['杂费', 'otherCost'],
     ['下单', 'qty'], ['发货', 'shipped'], ['进价', 'costPrice'], ['成本', 'costPrice'],
     ['日期', 'date'], ['客户', 'customer'], ['担当', 'owner'], ['备注', 'remark'],
     ['单号', 'id'], ['编号', 'id'], ['面料', 'fabricName']
@@ -1585,6 +1569,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         costPrice: parseImportNum(g('costPrice')),
         settleMeters: parseImportNum(g('settleMeters')),
         settlePrice: parseImportNum(g('settlePrice')),
+        otherCost: parseImportNum(g('otherCost')),
         fabricFactory: parseImportText(g('fabricFactory')),
         garmentFactory: parseImportText(g('garmentFactory')),
         remark: parseImportText(g('remark'))
@@ -1634,21 +1619,22 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     amber: '#fbecbf', amberInk: '#7a5300', accent: '#1d614c', pos: '#1a7a4d', neg: '#c23b2e'
   };
   var PDF_COLS = [
-    {key: 'id', label: 'NF单号', w: 120, mono: true, color: 'accent', bold: true},
-    {key: 'date', label: '日期', w: 84},
-    {key: 'owner', label: '担当', w: 64},
-    {key: 'customer', label: '客户', w: 116},
-    {key: 'fabricOwner', label: '面料担当', w: 100},
-    {key: 'fabricName', label: '面料名称', w: 128},
-    {key: 'qty', label: '下单数', w: 86, align: 'right', amber: true},
-    {key: 'shipped', label: '发货数', w: 84, align: 'right'},
-    {key: 'costPrice', label: '进价', w: 74, align: 'right'},
-    {key: 'settleMeters', label: '结账米数', w: 100, align: 'right'},
-    {key: 'settlePrice', label: '结账价', w: 84, align: 'right'},
-    {key: 'fabricFactory', label: '面料厂', w: 112},
-    {key: 'garmentFactory', label: '服装厂', w: 112},
-    {key: 'profit', label: '利润', w: 96, align: 'right', bold: true},
-    {key: 'remark', label: '备注', w: 264}
+    {key: 'id', label: 'NF单号', w: 118, mono: true, color: 'accent', bold: true},
+    {key: 'date', label: '日期', w: 80},
+    {key: 'owner', label: '担当', w: 60},
+    {key: 'customer', label: '客户', w: 110},
+    {key: 'fabricOwner', label: '面料担当', w: 96},
+    {key: 'fabricName', label: '面料名称', w: 122},
+    {key: 'qty', label: '下单数', w: 84, align: 'right', amber: true},
+    {key: 'shipped', label: '发货数', w: 80, align: 'right'},
+    {key: 'costPrice', label: '进价', w: 72, align: 'right'},
+    {key: 'settleMeters', label: '结账米数', w: 96, align: 'right'},
+    {key: 'settlePrice', label: '结账价', w: 80, align: 'right'},
+    {key: 'otherCost', label: '其他费用', w: 92, align: 'right'},
+    {key: 'fabricFactory', label: '面料厂', w: 106},
+    {key: 'garmentFactory', label: '服装厂', w: 106},
+    {key: 'profit', label: '利润', w: 132, align: 'right', bold: true},
+    {key: 'remark', label: '备注', w: 190}
   ];
   function pdfFitText(ctx, text, maxW){
     text = String(text === null || text === undefined ? '' : text);
@@ -1753,7 +1739,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
             color = PDF_C.accent;
           } else if(col2.key === 'date'){
             val = shortDate(o.date) || '—';
-          } else if(col2.key === 'qty' || col2.key === 'shipped' || col2.key === 'costPrice' || col2.key === 'settleMeters' || col2.key === 'settlePrice'){
+          } else if(col2.key === 'qty' || col2.key === 'shipped' || col2.key === 'costPrice' || col2.key === 'settleMeters' || col2.key === 'settlePrice' || col2.key === 'otherCost'){
             val = fmtNum(o[col2.key]);
           } else if(col2.key === 'remark'){
             val = String(o.remark || '').replace(/\s+/g, ' ');
@@ -1928,6 +1914,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     closeSub();
     hideOverlay('#sheetOrder', '#bdOrder');
     $('#phoneInput').value = '';
+    $('#passwordInput').value = '';
     $('#loginErr').textContent = '';
     render();
   }
@@ -1936,15 +1923,21 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   $('#loginForm').addEventListener('submit', function(e){
     e.preventDefault();
     var phone = $('#phoneInput').value.replace(/\D/g, '').slice(0, 11);
+    var pwd = $('#passwordInput').value;
     $('#phoneInput').value = phone;
     if(!/^1\d{10}$/.test(phone)){
-      $('#loginErr').textContent = '请输入正确的 11 位手机号';
+      $('#loginErr').textContent = '请输入正确的 11 位手机号账号';
+      return;
+    }
+    var expected = phone === ADMIN_PHONE ? ADMIN_PASS : MEMBER_PASS;
+    if(pwd !== expected){
+      $('#loginErr').textContent = '账号或密码不正确';
       return;
     }
     $('#loginErr').textContent = '';
     state.session = {phone: phone};
-    // 待办：管理员（13867393701）登录前需增加短信验证码校验
     try{ localStorage.setItem(K_SESSION, JSON.stringify(state.session)); }catch(e){}
+    $('#passwordInput').value = '';
     state.view = 'table';
     state.query = '';
     state.sort = {key: 'id', dir: 1};
@@ -1956,6 +1949,9 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     var el = $('#phoneInput');
     var v = el.value.replace(/\D/g, '').slice(0, 11);
     if(el.value !== v) el.value = v;
+    if($('#loginErr').textContent) $('#loginErr').textContent = '';
+  });
+  $('#passwordInput').addEventListener('input', function(){
     if($('#loginErr').textContent) $('#loginErr').textContent = '';
   });
 
@@ -1995,7 +1991,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   $('#fabAdd').addEventListener('click', function(){
     openNewOrder({
       id: nextMainId(), date: todayISO(), owner: '', customer: '', fabricOwner: '', fabricName: '',
-      qty: 0, items: [], shipped: '', costPrice: '', settleMeters: '', settlePrice: '',
+      qty: 0, items: [], shipped: '', costPrice: '', settleMeters: '', settlePrice: '', otherCost: '',
       fabricFactory: '', garmentFactory: '', remark: ''
     });
   });
