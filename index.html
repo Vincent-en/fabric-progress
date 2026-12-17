@@ -423,7 +423,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/></svg>'
   };
 
-  var APP_VERSION = '1.5.1';
+  var APP_VERSION = '1.5.2';
 
   var state = {
     session: null,
@@ -468,7 +468,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   }
   function shortDate(v){
     var s = String(v || '');
-    return s.length >= 10 ? s.slice(5, 10) : s;
+    return s.length >= 10 ? s.slice(2, 4) + '-' + s.slice(5, 10) : s;
   }
   function todayISO(){
     var d = new Date();
@@ -1620,7 +1620,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   };
   var PDF_COLS = [
     {key: 'id', label: 'NF单号', w: 118, mono: true, color: 'accent', bold: true},
-    {key: 'date', label: '日期', w: 80},
+    {key: 'date', label: '日期', w: 106},
     {key: 'owner', label: '担当', w: 60},
     {key: 'customer', label: '客户', w: 110},
     {key: 'fabricOwner', label: '面料担当', w: 96},
@@ -1634,7 +1634,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     {key: 'fabricFactory', label: '面料厂', w: 106},
     {key: 'garmentFactory', label: '服装厂', w: 106},
     {key: 'profit', label: '利润', w: 132, align: 'right', bold: true},
-    {key: 'remark', label: '备注', w: 190}
+    {key: 'remark', label: '备注', w: 164}
   ];
   function pdfFitText(ctx, text, maxW){
     text = String(text === null || text === undefined ? '' : text);
