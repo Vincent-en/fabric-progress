@@ -200,6 +200,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;white-space:
 .field.full{grid-column:1 / -1}
 .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
 .field .val{font-size:15px;font-weight:500;color:var(--ink);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:21px;font-variant-numeric:tabular-nums}
+.field .unit{font-size:12px;color:var(--muted);font-weight:400}
 .field input{width:100%;border:0;outline:0;background:transparent;font-size:16px;font-weight:500;color:var(--ink);padding:0;margin:0;min-width:0;height:24px;font-variant-numeric:tabular-nums;display:block}
 .field input::placeholder{color:#b3bab5;font-weight:400}
 .field input.id-in{font-family:var(--mono);text-transform:uppercase}
@@ -241,20 +242,18 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;white-space:
 /* ---------- groups (发货与结算) ---------- */
 .grp-list{display:flex;flex-direction:column;gap:8px}
 .grp-card{background:#f7f8f4;border-radius:13px;padding:9px 10px 10px}
-.grp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:20px}
+.grp-head{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:6px;min-height:20px}
+.grp-bill{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1}
+.grp-bill label{font-size:10.5px;color:var(--muted);font-weight:400;flex:none}
+.grp-bill b{font-size:12.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp-bill input{flex:1;min-width:0;max-width:150px;width:120px;border:0;outline:0;background:#fff;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:600;color:var(--ink);padding:0 7px;height:26px;font-variant-numeric:tabular-nums}
+.grp-bill input::placeholder{color:#b3bab5;font-weight:400}
+.grp-bill input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .grp-no{font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
-.grp-del{width:26px;height:26px;border-radius:7px;color:var(--muted);display:flex;align-items:center;justify-content:center}
-.grp-del svg{width:11px;height:11px}
-.grp-del:active{background:#e9ebe6}
 .grp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .grp-f{background:#fff;border-radius:9px;padding:5px 9px 6px;min-width:0;box-shadow:inset 0 0 0 1px var(--line)}
 .grp-f label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:1px}
-.grp-f input{width:100%;border:0;outline:0;background:transparent;font-size:15px;font-weight:500;color:var(--ink);padding:0;height:22px;font-variant-numeric:tabular-nums;display:block;min-width:0}
-.grp-f input::placeholder{color:#b3bab5;font-weight:400}
-.grp-f:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .grp-f .gv{font-size:15px;font-weight:500;color:var(--ink);line-height:22px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grp-add{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--accent);font-weight:500;padding:9px 2px 0}
-.grp-add svg{width:14px;height:14px}
 .grp-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:9px;background:var(--accent-soft);border-radius:12px;padding:10px 12px}
 .gs-item{min-width:0}
 .gs-item span{display:block;font-size:10.5px;color:#5d7d70}
@@ -265,6 +264,32 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;white-space:
 .cg-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:0}
 .cg-no{flex:none;width:14px;height:14px;border-radius:50%;background:#eef1ec;color:var(--muted);font-size:9.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .cg-cell{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 搜索时面料厂合计行 ---------- */
+.grid tfoot td{height:46px;padding:0 12px;border-top:1px solid var(--line);border-bottom:0;background:#f4f5f1;color:var(--ink);font-weight:700;font-size:13px}
+.grid tfoot td.sticky-col{background:#eceee9;color:var(--ink);z-index:3}
+.grid tfoot td.num{text-align:right}
+
+/* ---------- 导出选择 ---------- */
+.ex-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.ex-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ex-acts{display:flex;gap:6px}
+.ex-act{height:30px;padding:0 12px;border-radius:8px;background:#f1f2ee;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.ex-act:active{background:#e6e8e3}
+.ex-list{display:flex;flex-direction:column;background:#f7f8f4;border-radius:13px;overflow:hidden;margin-bottom:16px}
+.ex-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;text-align:left}
+.ex-row + .ex-row{border-top:1px solid var(--line)}
+.ex-row:active{background:#eef0eb}
+.ex-box{flex:none;width:19px;height:19px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #c6ccc6;display:flex;align-items:center;justify-content:center;background:#fff;color:#fff}
+.ex-row.on .ex-box{background:var(--accent);box-shadow:none}
+.ex-box svg{width:12px;height:12px;opacity:0}
+.ex-row.on .ex-box svg{opacity:1}
+.ex-main{flex:1;min-width:0;overflow:hidden}
+.ex-id{display:block;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-sub{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ex-amt{flex:none;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.ex-amt.pos{color:var(--pos)}
+.ex-amt.neg{color:var(--neg)}
+.ex-amt.zero{color:var(--muted)}
 .remark-input{width:100%;min-height:160px;border-radius:13px;background:#f7f8f4;border:1.5px solid transparent;padding:12px 13px;font-size:16px;line-height:1.65;color:var(--ink);resize:none;outline:0;display:block}
 .remark-input::placeholder{color:#b3bab5}
 .remark-input:focus{background:#fff;border-color:var(--accent)}
@@ -462,10 +487,11 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M8 9l4-4 4 4M4 19h16"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v11M8 12l4 4 4-4M4 19h16"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/></svg>'
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
   };
 
-  var APP_VERSION = '1.7.1';
+  var APP_VERSION = '1.8.0';
 
   var state = {
     session: null,
@@ -526,7 +552,7 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
      总表展示合计与均价：发货数、结账米数取合计；进价按发货数加权平均，结账价按结账米数加权平均。 */
   var MAX_GROUPS = 4;
   function emptyGroup(){
-    return {shipped:'', costPrice:'', settleMeters:'', settlePrice:''};
+    return {shipped:'', costPrice:'', settleMeters:'', settlePrice:'', billNo:''};
   }
   function groupTotals(o){
     var gs = Array.isArray(o.groups) ? o.groups : [];
@@ -562,7 +588,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         shipped: isEmpty(o.shipped) ? '' : o.shipped,
         costPrice: isEmpty(o.costPrice) ? '' : o.costPrice,
         settleMeters: isEmpty(o.settleMeters) ? '' : o.settleMeters,
-        settlePrice: isEmpty(o.settlePrice) ? '' : o.settlePrice
+        settlePrice: isEmpty(o.settlePrice) ? '' : o.settlePrice,
+        billNo: ''
       };
       var hasVal = num(g.shipped) || num(g.costPrice) || num(g.settleMeters) || num(g.settlePrice);
       o.groups = hasVal ? [g] : [];
@@ -573,7 +600,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         shipped: isEmpty(x.shipped) ? '' : x.shipped,
         costPrice: isEmpty(x.costPrice) ? '' : x.costPrice,
         settleMeters: isEmpty(x.settleMeters) ? '' : x.settleMeters,
-        settlePrice: isEmpty(x.settlePrice) ? '' : x.settlePrice
+        settlePrice: isEmpty(x.settlePrice) ? '' : x.settlePrice,
+        billNo: x.billNo === null || x.billNo === undefined ? '' : String(x.billNo)
       };
     });
     try{ delete o.shipItems; delete o.settleItems; }catch(e){}
@@ -631,7 +659,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
           shipped: isEmpty(g.shipped) ? '' : g.shipped,
           costPrice: isEmpty(g.costPrice) ? '' : g.costPrice,
           settleMeters: isEmpty(g.settleMeters) ? '' : g.settleMeters,
-          settlePrice: isEmpty(g.settlePrice) ? '' : g.settlePrice
+          settlePrice: isEmpty(g.settlePrice) ? '' : g.settlePrice,
+          billNo: g.billNo === null || g.billNo === undefined ? '' : g.billNo
         };
       });
     }
@@ -921,9 +950,11 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         '<div class="card-sub">' + esc(sub) + '</div>' +
         cardGroupsHTML(o) +
         '<div class="card-pills">' +
-          '<button type="button" class="pill amber" data-act="items" data-id="' + esc(o.id) + '">下单 ' + fmtNum(num(o.qty)) + 'm ' + ICON.chevDown + '</button>' +
-          '<button type="button" class="pill" data-act="ship" data-id="' + esc(o.id) + '">发货 ' + fmtNum(num(o.shipped)) + 'm ' + ICON.chevDown + '</button>' +
-          '<button type="button" class="pill" data-act="settle" data-id="' + esc(o.id) + '">结账 ' + fmtNum(num(o.settleMeters)) + 'm ' + ICON.chevDown + '</button>' +
+          '<span class="pill amber">下单 ' + fmtNum(num(o.qty)) + 'm</span>' +
+          '<span class="pill">发货 ' + fmtNum(num(o.shipped)) + 'm</span>' +
+          '<span class="pill">进价 ' + fmtNum(o.costPrice) + '</span>' +
+          '<span class="pill">结账 ' + fmtNum(num(o.settleMeters)) + 'm</span>' +
+          '<span class="pill">结账价 ' + fmtNum(o.settlePrice) + '</span>' +
           '<button type="button" class="pill ghost" data-act="remark" data-id="' + esc(o.id) + '">备注 ' + ICON.chevRight + '</button>' +
         '</div>' +
       '</article>';
@@ -945,11 +976,27 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
         '<td class="num profit-cell ' + (pay > 0.004 ? 'neg' : (pay < -0.004 ? 'pos' : 'zero')) + '">' + fmtNum(pay) + '</td>' +
       '</tr>';
     }).join('');
+    var foot = '';
+    if(String(state.query || '').trim()){
+      var sFab = 0, sInv = 0, sPaid = 0, sPay = 0;
+      list.forEach(function(o){
+        sFab += fabricAmtOf(o); sInv += num(o.invoiceAmount); sPaid += num(o.paidAmount); sPay += payableOf(o);
+      });
+      foot = '<tfoot><tr class="sum-row">' +
+        '<td class="sticky-col">合计</td>' +
+        '<td></td>' +
+        '<td class="num">' + fmtNum(round2(sFab)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sInv)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sPaid)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sPay)) + '</td>' +
+      '</tr></tfoot>';
+    }
     return '<div class="table-wrap"><table class="grid">' +
       '<thead><tr>' +
         '<th class="sticky-col">NF单号</th><th>面料厂</th><th class="num">面料金额</th><th class="num">开票金额</th><th class="num">已付款金额</th><th class="num">应付款</th>' +
       '</tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
+      foot +
     '</table></div>';
   }
 
@@ -1036,19 +1083,27 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   }
 
   /* ---------- order sheet ---------- */
-  function groupEditorHTML(o){
+  function groupEditorHTML(o, hint, editable){
     var gs = Array.isArray(o.groups) ? o.groups : [];
     var t = groupTotals(o);
-    var rows = gs.filter(function(g){
-      return !isEmpty(g.shipped) || !isEmpty(g.costPrice) || !isEmpty(g.settleMeters) || !isEmpty(g.settlePrice);
+    var rows = [];
+    gs.forEach(function(g, gi){
+      if(!isEmpty(g.shipped) || !isEmpty(g.costPrice) || !isEmpty(g.settleMeters) || !isEmpty(g.settlePrice)){
+        rows.push({g: g, gi: gi});
+      }
     });
     var html = '<div class="grp-list" id="grpList">';
     if(!rows.length){
-      html += '<div class="nil pad-sm">还没有明细，点上面「发货数」或「结账米数」按行添加</div>';
+      html += '<div class="nil pad-sm">' + esc(hint || '还没有分组数据，在总表点发货数 / 结账米数按行添加') + '</div>';
     }
-    rows.forEach(function(g, i){
+    rows.forEach(function(r, i){
+      var g = r.g, gi = r.gi;
+      var bill = String(g.billNo || '').trim();
+      var billHtml = editable
+        ? '<span class="grp-bill"><label>结账单号</label><input type="text" data-bill="' + gi + '" value="' + esc(g.billNo || '') + '" placeholder="未填写" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></span>'
+        : '<span class="grp-bill"><label>结账单号</label><b>' + (bill ? esc(bill) : '—') + '</b></span>';
       html += '<div class="grp-card">' +
-        '<div class="grp-head"><span class="grp-no">第 ' + (i + 1) + ' 组</span></div>' +
+        '<div class="grp-head"><span class="grp-no">第 ' + (i + 1) + ' 组</span>' + billHtml + '</div>' +
         '<div class="grp-grid">' +
           '<div class="grp-f"><label>发货数</label><div class="gv">' + fmtNum(g.shipped) + '</div></div>' +
           '<div class="grp-f"><label>进价</label><div class="gv">' + fmtNum(g.costPrice) + '</div></div>' +
@@ -1104,6 +1159,16 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       return '<div class="' + cls + '"><label>' + label + '</label><div class="val' + (nil ? ' nil' : '') + '">' + text + '</div></div>';
     }
 
+    function roField(label, val, unit){
+      return '<div class="field"><label>' + label + '</label><div class="val">' + val + (unit ? ' <span class="unit">' + unit + '</span>' : '') + '</div></div>';
+    }
+    function detailLink(kind, label, val, unit){
+      return '<button type="button" class="link-field" data-act="open-detail" data-detail="' + kind + '">' +
+        '<div class="lf-main"><label>' + label + '</label><div class="val">' + val + (unit ? ' <span class="unit">' + unit + '</span>' : '') + '</div></div>' +
+        ICON.chevRight +
+      '</button>';
+    }
+
     var idField = isNew
       ? '<div class="field full"><label>NF单号</label><input class="id-in" data-field="id" type="text" value="' + esc(o.id || '') + '" placeholder="NF0019" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>'
       : '';
@@ -1138,22 +1203,15 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
 
       '<div class="section-label">进度与结算</div>' +
       '<div class="fields">' +
-        '<button type="button" class="link-field full" data-act="open-detail" data-detail="items">' +
-          '<div class="lf-main"><label>下单数</label><div class="val">' + fmtNum(num(o.qty)) + ' <span class="unit">m</span></div></div>' +
-          ICON.chevRight +
-        '</button>' +
-        '<button type="button" class="link-field" data-act="open-detail" data-detail="ship">' +
-          '<div class="lf-main"><label>发货数</label><div class="val">' + fmtNum(num(o.shipped)) + ' <span class="unit">m</span></div></div>' +
-          ICON.chevRight +
-        '</button>' +
-        '<button type="button" class="link-field" data-act="open-detail" data-detail="settle">' +
-          '<div class="lf-main"><label>结账米数</label><div class="val">' + fmtNum(num(o.settleMeters)) + ' <span class="unit">m</span></div></div>' +
-          ICON.chevRight +
-        '</button>' +
+        (isNew ? detailLink('items', '下单数', fmtNum(num(o.qty)), 'm') : roField('下单数', fmtNum(num(o.qty)), 'm')) +
+        (isNew ? detailLink('ship', '发货数', fmtNum(num(o.shipped)), 'm') : roField('发货数', fmtNum(num(o.shipped)), 'm')) +
+        roField('进价', fmtNum(o.costPrice)) +
+        (isNew ? detailLink('settle', '结账米数', fmtNum(num(o.settleMeters)), 'm') : roField('结账米数', fmtNum(num(o.settleMeters)), 'm')) +
+        roField('结账价', fmtNum(o.settlePrice)) +
         fieldBox('其他费用', 'otherCost', true, {full: true}) +
       '</div>' +
-      '<div class="section-label">发货与结算（每组 4 项，最多 ' + MAX_GROUPS + ' 组）</div>' +
-      groupEditorHTML(o) +
+      '<div class="section-label">发货与结算分组（每组 4 项，最多 ' + MAX_GROUPS + ' 组）</div>' +
+      groupEditorHTML(o, isNew ? '还没有分组数据，点上面发货数 / 结账米数按行添加' : '还没有分组数据，在总表点发货数 / 结账米数按行添加', editable) +
 
       '<div class="section-label">面料厂结算</div>' +
       '<div class="fields">' +
@@ -1294,7 +1352,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       g = g || {};
       return {
         shipped: round2(num(g.shipped)), costPrice: round2(num(g.costPrice)),
-        settleMeters: round2(num(g.settleMeters)), settlePrice: round2(num(g.settlePrice))
+        settleMeters: round2(num(g.settleMeters)), settlePrice: round2(num(g.settlePrice)),
+        billNo: g.billNo === null || g.billNo === undefined ? '' : String(g.billNo).trim()
       };
     }).filter(function(g){ return g.shipped || g.costPrice || g.settleMeters || g.settlePrice; });
 
@@ -1521,7 +1580,8 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
           shipped: round2(num(g.shipped)),
           costPrice: round2(num(g.costPrice)),
           settleMeters: round2(num(g.settleMeters)),
-          settlePrice: round2(num(g.settlePrice))
+          settlePrice: round2(num(g.settlePrice)),
+          billNo: g.billNo === null || g.billNo === undefined ? '' : String(g.billNo).trim()
         };
       }).filter(function(g){ return g.shipped || g.costPrice || g.settleMeters || g.settlePrice; });
       o.groups = gs;
@@ -1576,9 +1636,17 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     else if(act === 'export'){
       var list = visibleOrders();
       if(!list.length){ toast('暂无数据可导出'); return; }
-      closeSub();
-      exportPdf(list);
+      openTopExport(list);
     }
+  }
+
+  function openTopExport(list){
+    var sel = {};
+    list.forEach(function(o){ sel[o.id] = true; });
+    state.top = {type: 'export', sel: sel};
+    closeSub();
+    renderTopSheet();
+    showOverlay('#sheetTop', '#bdTop');
   }
 
   function openTopImport(){
@@ -1599,6 +1667,43 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
     var inner = document.querySelector('#sheetTop .sheet-inner');
     var head = $('#topHead'), body = $('#topBody'), foot = $('#topFoot');
     var closeBtn = '<button type="button" class="close-btn" data-close="top" aria-label="关闭">' + ICON.close + '</button>';
+
+    if(t.type === 'export'){
+      var vis = visibleOrders();
+      var isFactory = state.page === 'factory';
+      var picked = 0;
+      vis.forEach(function(o){ if(t.sel[o.id]) picked++; });
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">导出 PDF</div><div class="sh-sub">' + (isFactory ? '面料厂' : '全部') + ' · 共 ' + vis.length + ' 单</div></div>' + closeBtn;
+      var exRows = vis.map(function(o){
+        var on = !!t.sel[o.id];
+        var main = isFactory ? (o.fabricFactory || '') : (o.customer || '');
+        var sub = [o.date ? shortDate(o.date) : '', o.owner || '', o.fabricName || ''].filter(Boolean).join(' · ');
+        var amtHtml;
+        if(isFactory){
+          amtHtml = '<span class="ex-amt">' + fmtNum(payableOf(o)) + '</span>';
+        } else {
+          var ep = profitOf(o);
+          amtHtml = '<span class="ex-amt ' + profitClass(ep) + '">' + money(ep) + '</span>';
+        }
+        return '<button type="button" class="ex-row' + (on ? ' on' : '') + '" data-top-act="export-toggle" data-id="' + esc(o.id) + '">' +
+          '<span class="ex-box">' + ICON.check + '</span>' +
+          '<span class="ex-main"><span class="ex-id">' + esc(o.id) + (main ? ' · ' + esc(main) : '') + '</span>' +
+            '<span class="ex-sub">' + esc(sub || '—') + '</span></span>' +
+          amtHtml +
+        '</button>';
+      }).join('');
+      body.innerHTML = '<div class="ex-bar">' +
+          '<span class="ex-count">已选 ' + picked + ' / ' + vis.length + ' 单</span>' +
+          '<span class="ex-acts">' +
+            '<button type="button" class="ex-act" data-top-act="export-all">全选</button>' +
+            '<button type="button" class="ex-act" data-top-act="export-none">清空</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="ex-list">' + exRows + '</div>';
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn primary" data-top-act="export-go"' + (picked ? '' : ' disabled') + '>导出所选' + (picked ? ' ' + picked + ' 单' : '') + '</button>';
+      return;
+    }
 
     /* import */
     head.innerHTML = '<div class="oh-main"><div class="sh-title">导入 Excel</div><div class="sh-sub">.xlsx / .csv</div></div>' + closeBtn;
@@ -2467,6 +2572,19 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
   $('#orderBody').addEventListener('input', onOrderInput);
   $('#orderBody').addEventListener('change', onOrderInput);
 
+  function onBillInput(e){
+    var el = e.target.closest ? e.target.closest('[data-bill]') : null;
+    if(!el) return;
+    var o = currentOrder();
+    if(!o || !Array.isArray(o.groups)) return;
+    var gi = Number(el.getAttribute('data-bill'));
+    if(!o.groups[gi]) return;
+    o.groups[gi].billNo = el.value;
+    if(state.sheet && state.sheet.mode !== 'new') scheduleSave();
+  }
+  $('#orderBody').addEventListener('input', onBillInput);
+  $('#orderBody').addEventListener('change', onBillInput);
+
   $('#orderFoot').addEventListener('click', function(e){
     var btn = e.target.closest('[data-order-act]');
     if(!btn) return;
@@ -2536,6 +2654,31 @@ body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
       }
     } else if(act === 'import-confirm'){
       confirmImport();
+    } else if(act === 'export-toggle'){
+      if(state.top && state.top.type === 'export'){
+        var tid = btn.getAttribute('data-id');
+        if(state.top.sel[tid]) delete state.top.sel[tid];
+        else state.top.sel[tid] = true;
+        renderTopSheet();
+      }
+    } else if(act === 'export-all'){
+      if(state.top && state.top.type === 'export'){
+        visibleOrders().forEach(function(o){ state.top.sel[o.id] = true; });
+        renderTopSheet();
+      }
+    } else if(act === 'export-none'){
+      if(state.top && state.top.type === 'export'){
+        state.top.sel = {};
+        renderTopSheet();
+      }
+    } else if(act === 'export-go'){
+      if(state.top && state.top.type === 'export'){
+        var selMap = state.top.sel;
+        var pickedList = visibleOrders().filter(function(o){ return !!selMap[o.id]; });
+        if(!pickedList.length){ toast('请选择要导出的订单'); return; }
+        closeTop();
+        exportPdf(pickedList);
+      }
     }
   });
   $('#topBody').addEventListener('change', function(e){

@@ -1,5 +1,5 @@
 /* 面料进度表 · Service Worker：首屏资源缓存，联网时优先取最新 */
-var CACHE_NAME = 'fabric-progress-v1.7.1';
+var CACHE_NAME = 'fabric-progress-v1.8.0';
 var PRECACHE = [
   './',
   './index.html',
