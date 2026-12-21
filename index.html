@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="面料进度表">
+<meta name="application-name" content="面料进度表">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>面料进度表</title>
+<style>
+:root{
+  --bg:#f2f2ee;
+  --card:#ffffff;
+  --ink:#17211c;
+  --ink-2:#4a554f;
+  --muted:#8b948e;
+  --line:rgba(23,33,28,.08);
+  --accent:#1d614c;
+  --accent-soft:#e7f1ed;
+  --amber-bg:#fbecbf;
+  --amber-line:#eed78d;
+  --amber-ink:#7a5300;
+  --pos:#1a7a4d;
+  --neg:#c23b2e;
+  --danger-bg:#fbeae7;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;text-size-adjust:100%}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit}
+button{font-family:inherit;border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;touch-action:manipulation}
+.hidden{display:none !important}
+.nil{color:#b0b7b2;font-weight:400}
+.pos{color:var(--pos)}
+.neg{color:var(--neg)}
+.zero{color:var(--muted)}
+
+#app{position:absolute;inset:0;height:100%;height:100dvh;max-width:560px;margin:0 auto;overflow:hidden}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+
+/* ---------- login ---------- */
+#loginView{align-items:center;justify-content:center;padding:28px}
+.login-card{width:100%;max-width:340px}
+.login-logo{width:54px;height:54px;border-radius:16px;background:#1c2a24;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.login-title{font-size:24px;font-weight:600;margin:0;letter-spacing:.01em}
+.login-sub{font-size:13px;color:var(--muted);margin:7px 0 24px}
+.login-pw{margin-top:10px}
+.login-input{width:100%;height:52px;border-radius:13px;border:1.5px solid transparent;background:#fff;padding:0 16px;font-size:17px;outline:0;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.login-input::placeholder{color:#a6ada8;font-size:15px}
+.login-input:focus{border-color:#1c2a24}
+.login-err{min-height:18px;font-size:12px;color:var(--neg);margin-top:8px;padding-left:2px}
+.login-btn{width:100%;height:52px;border-radius:13px;background:#1c2a24;color:#fff;font-size:16px;font-weight:600;margin-top:4px}
+.login-btn:active{opacity:.86}
+
+/* ---------- top ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 4px;flex:none}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand h1{font-size:18px;font-weight:600;margin:0;letter-spacing:.01em;white-space:nowrap}
+.role-tag{font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500;white-space:nowrap}
+.role-tag.viewer{background:#e8eae7;color:var(--ink-2)}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+  .seg{display:flex;background:#e4e6e1;border-radius:9px;padding:2px}
+  .pagetabs{display:flex;gap:8px;padding:7px 16px calc(7px + env(safe-area-inset-bottom));flex:none;background:var(--card);border-top:1px solid var(--line)}
+  .pagetabs button{height:38px;flex:1;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink-2);background:#f1f2ee}
+  .pagetabs button.on{background:#1c2a24;color:#fff}
+  .pagetabs button:active{opacity:.85}
+  .seg button{height:28px;padding:0 11px;font-size:12px;font-weight:500;border-radius:7px;color:var(--muted);transition:background .15s,color .15s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,25,20,.1)}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1c2a24;color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.avatar:active{opacity:.85}
+.searchbar{display:flex;align-items:center;gap:10px;padding:8px 16px 8px;flex:none}
+.search-box{flex:1;display:flex;align-items:center;gap:7px;height:36px;background:#fff;border-radius:10px;padding:0 10px;box-shadow:0 0 0 1px var(--line)}
+.search-box svg{width:15px;height:15px;color:var(--muted);flex:none}
+.search-box input{flex:1;border:0;outline:0;background:transparent;font-size:16px;color:var(--ink);min-width:0;height:34px}
+.search-box input::placeholder{color:#a6ada8;font-size:13px}
+.sortbar{display:flex;align-items:center;gap:6px;padding:0 16px 10px;flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sortbar::-webkit-scrollbar{display:none}
+.sort-ico{width:15px;height:15px;color:var(--muted);flex:none;margin-right:1px}
+.sort-chip{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:500;color:var(--ink-2);background:#fff;box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;flex:none}
+.sort-chip.on{background:#1c2a24;color:#fff;box-shadow:none}
+.sort-chip .arrow{display:none;font-size:11px;line-height:1}
+.sort-chip.on .arrow{display:inline}
+.filterbar{display:flex;align-items:center;gap:6px;padding:0 16px 10px;flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filterbar::-webkit-scrollbar{display:none}
+.filter-chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:500;color:var(--ink-2);background:#fff;box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;flex:none}
+.filter-chip.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(29,97,76,.3);font-weight:600}
+.round-btn{width:32px;height:32px;border-radius:50%;background:#1c2a24;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.round-btn svg{width:18px;height:18px}
+.round-btn:active{opacity:.85}
+.count{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:6px;flex:none}
+
+/* ---------- content ---------- */
+.content{flex:1;min-height:0;position:relative}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center}
+.empty-title{font-size:14px;color:var(--ink-2);font-weight:500}
+.empty-sub{font-size:12px;color:var(--muted)}
+.retry-btn{margin-top:10px;padding:8px 24px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:500;border:0;line-height:1.4}
+
+/* ---------- table ---------- */
+.table-wrap{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border-top:1px solid var(--line)}
+table.grid{border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:100%}
+.grid th{position:sticky;top:0;z-index:2;background:#f3f4f0;color:var(--ink);font-weight:700;font-size:12.5px;text-align:left;padding:0 12px;height:40px;border-bottom:1px solid var(--line)}
+.grid td{height:48px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink-2)}
+.grid th.num,.grid td.num{text-align:right}
+.grid th.sticky-col,.grid td.sticky-col{position:sticky;left:0;border-right:1px solid var(--line)}
+.grid th.sticky-col{z-index:4;background:#f6f6f3}
+.grid td.sticky-col{z-index:3;background:var(--card)}
+.grid th.amber{background:var(--amber-bg);color:var(--amber-ink);border-bottom-color:var(--amber-line)}
+.grid td.num{color:var(--ink)}
+.grid td.num.profit-cell{font-weight:600}
+.grid td.pos{color:var(--pos)}
+.grid td.neg{color:var(--neg)}
+.grid td.zero{color:var(--muted)}
+.id-btn{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:-.01em;line-height:32px}
+.id-btn:active{opacity:.6}
+.qty-chip{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 7px 0 9px;border-radius:7px;background:var(--amber-bg);color:var(--amber-ink);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;border:1px solid var(--amber-line)}
+.qty-chip:active{background:#f7e2a4}
+.qty-chip svg{width:10px;height:10px;opacity:.65}
+.num-chip{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 7px 0 9px;border-radius:7px;background:#f1f2ee;color:var(--ink);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px var(--line)}
+.num-chip:active{background:#e6e8e3}
+.num-chip svg{width:10px;height:10px;opacity:.55}
+.remark-btn{display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:12.5px;color:var(--ink-2);line-height:32px}
+.remark-btn.empty{color:#b6bdb8}
+.remark-btn:active{opacity:.6}
+
+.table-wrap::-webkit-scrollbar{height:6px;width:6px}
+.table-wrap::-webkit-scrollbar-thumb{background:rgba(23,33,28,.16);border-radius:3px}
+.table-wrap::-webkit-scrollbar-track{background:transparent}
+.sheet-body::-webkit-scrollbar,.cards::-webkit-scrollbar{width:0;height:0}
+
+/* ---------- cards ---------- */
+.cards{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px calc(138px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:15px;padding:14px 15px;box-shadow:0 0 0 1px var(--line);flex:none}
+.card:active{background:#fbfbf9}
+.card-top{display:flex;align-items:baseline;gap:8px;min-width:0}
+.card-id{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent);letter-spacing:-.01em;flex:none}
+.card-cust{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-profit{margin-left:auto;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;flex:none}
+.card-sub{font-size:12.5px;color:var(--muted);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-pills{display:flex;align-items:center;gap:6px;margin-top:11px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 9px;border-radius:7px;font-size:12px;color:var(--ink-2);background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-variant-numeric:tabular-nums}
+.pill.amber{background:var(--amber-bg);box-shadow:inset 0 0 0 1px var(--amber-line);color:var(--amber-ink);font-weight:600}
+.pill svg{width:10px;height:10px;opacity:.65}
+.pill.ghost{margin-left:auto;color:var(--muted)}
+.fab{position:absolute;right:18px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#1c2a24;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(20,35,28,.28);z-index:5}
+.fab svg{width:22px;height:22px}
+.fab:active{transform:scale(.95)}
+
+/* ---------- overlay & sheets ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(12,18,15,.42);opacity:0;pointer-events:none;transition:opacity .24s ease}
+.backdrop.show{opacity:1;pointer-events:auto}
+#bdOrder{z-index:40}
+#bdSub{z-index:60}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:560px;z-index:50;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -14px 44px rgba(10,20,15,.18);transform:translate(-50%,102vh);transform:translate(-50%,102dvh);transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;display:flex;flex-direction:column;max-height:92dvh}
+#sheetSub{z-index:70}
+.sheet.show{transform:translate(-50%,0);pointer-events:auto}
+.sheet-inner{display:flex;flex-direction:column;min-height:0;flex:1}
+.handle{width:36px;height:4px;border-radius:2px;background:#d9ddd9;margin:9px auto 3px;flex:none}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:8px 16px 12px;flex:none}
+.oh-main{min-width:0;flex:1}
+.oh-id{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oh-id.txt{font-family:var(--font);font-size:17px}
+.oh-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:17px;font-weight:600;line-height:1.3}
+.sh-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.sh-sub.mono{font-family:var(--mono)}
+.close-btn{width:30px;height:30px;border-radius:50%;background:#eff0ed;color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
+.close-btn svg{width:14px;height:14px}
+.close-btn:active{background:#e4e6e2}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 22px}
+.sheet-inner:not(.has-foot) .sheet-body{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+.sheet-foot{flex:none;display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.btn{flex:1;height:46px;border-radius:12px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:#1c2a24;color:#fff}
+.btn.primary:active{opacity:.88}
+.btn.secondary{background:#eff0ed;color:var(--ink)}
+.btn.secondary:active{background:#e4e6e2}
+.btn.danger{background:var(--danger-bg);color:var(--neg)}
+.btn.danger:active{opacity:.85}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- order sheet ---------- */
+.profit-card{background:#f5f6f2;border-radius:15px;padding:14px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:2px}
+.profit-label{font-size:12px;color:var(--muted)}
+.profit-big{font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.profit-side{text-align:right;font-size:11.5px;color:var(--muted);line-height:1.75;font-variant-numeric:tabular-nums;flex:none}
+.profit-side span{color:var(--ink-2);font-weight:500}
+.section-label{font-size:12px;color:var(--muted);margin:18px 2px 8px;font-weight:500}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{background:#f7f8f4;border-radius:12px;padding:8px 11px 9px;min-width:0}
+.field.full{grid-column:1 / -1}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.field .val{font-size:15px;font-weight:500;color:var(--ink);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:21px;font-variant-numeric:tabular-nums}
+.field .unit{font-size:12px;color:var(--muted);font-weight:400}
+.field input{width:100%;border:0;outline:0;background:transparent;font-size:16px;font-weight:500;color:var(--ink);padding:0;margin:0;min-width:0;height:24px;font-variant-numeric:tabular-nums;display:block}
+.field input::placeholder{color:#b3bab5;font-weight:400}
+.field input.id-in{font-family:var(--mono);text-transform:uppercase}
+.field input.id-in::placeholder{text-transform:none}
+.field:focus-within{background:#fff;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.link-field{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7f8f4;border-radius:12px;padding:10px 12px;text-align:left;width:100%;min-width:0}
+.link-field.full{grid-column:1 / -1}
+.link-field .lf-main{min-width:0;flex:1}
+.link-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.link-field .val{font-size:15px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4;min-height:21px}
+.link-field .unit{font-size:12px;color:var(--muted);font-weight:400}
+.link-field svg{width:16px;height:16px;color:#aab1ac;flex:none}
+.link-field:active{background:#eef0eb}
+.sheet-spacer{height:10px}
+
+/* ---------- items & remark ---------- */
+.item-head{display:grid;grid-template-columns:1fr 92px 30px;gap:8px;font-size:11.5px;color:var(--muted);padding:0 2px 7px}
+.item-head .num{text-align:right}
+.item-row{display:grid;grid-template-columns:1fr 92px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.item-row input{height:42px;border-radius:10px;background:#f7f8f4;border:1.5px solid transparent;padding:0 11px;font-size:16px;color:var(--ink);outline:0;min-width:0;width:100%}
+.item-row input::placeholder{color:#b3bab5}
+.item-row input:focus{background:#fff;border-color:var(--accent)}
+.item-row input.num{text-align:right;font-variant-numeric:tabular-nums}
+.item-head.pair,.item-row.pair{grid-template-columns:1fr 1fr 30px}
+.item-del{width:30px;height:30px;border-radius:8px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.item-del svg{width:13px;height:13px}
+.item-del:active{background:#f1f2ef}
+.add-row{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--accent);font-weight:500;padding:8px 2px}
+.add-row svg{width:14px;height:14px}
+.item-total{display:flex;align-items:center;justify-content:space-between;padding:13px 2px 0;margin-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.item-total b{font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.item-avg{display:flex;align-items:center;justify-content:space-between;padding:9px 2px 0;font-size:12.5px;color:var(--muted)}
+.item-avg b{font-size:14px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.item-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.item-line .m{font-variant-numeric:tabular-nums;font-weight:500;flex:none}
+.nil.pad{padding:22px 2px;font-size:13px}
+.nil.pad-sm{padding:10px 2px 14px;font-size:13px}
+
+/* ---------- groups (发货与结算) ---------- */
+.grp-list{display:flex;flex-direction:column;gap:8px}
+.grp-card{background:#f7f8f4;border-radius:13px;padding:9px 10px 10px}
+.grp-head{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:6px;min-height:20px}
+.grp-bill{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1}
+.grp-bill label{font-size:10.5px;color:var(--muted);font-weight:400;flex:none}
+.grp-bill b{font-size:12.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp-bill input{flex:1;min-width:0;max-width:150px;width:120px;border:0;outline:0;background:#fff;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:600;color:var(--ink);padding:0 7px;height:26px;font-variant-numeric:tabular-nums}
+.grp-bill input::placeholder{color:#b3bab5;font-weight:400}
+.grp-bill input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.grp-no{font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+.grp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grp-f{background:#fff;border-radius:9px;padding:5px 9px 6px;min-width:0;box-shadow:inset 0 0 0 1px var(--line)}
+.grp-f label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:1px}
+.grp-f .gv{font-size:15px;font-weight:500;color:var(--ink);line-height:22px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:9px;background:var(--accent-soft);border-radius:12px;padding:10px 12px}
+.gs-item{min-width:0}
+.gs-item span{display:block;font-size:10.5px;color:#5d7d70}
+.gs-item b{display:block;font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- card groups ---------- */
+.card-groups{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.cg-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:0}
+.cg-no{flex:none;width:14px;height:14px;border-radius:50%;background:#eef1ec;color:var(--muted);font-size:9.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.cg-cell{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 搜索时面料厂合计行 ---------- */
+.grid tfoot td{height:46px;padding:0 12px;border-top:1px solid var(--line);border-bottom:0;background:#f4f5f1;color:var(--ink);font-weight:700;font-size:13px}
+.grid tfoot td.sticky-col{background:#eceee9;color:var(--ink);z-index:3}
+.grid tfoot td.num{text-align:right}
+
+/* ---------- 导出选择 ---------- */
+.ex-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.ex-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ex-acts{display:flex;gap:6px}
+.ex-act{height:30px;padding:0 12px;border-radius:8px;background:#f1f2ee;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.ex-act:active{background:#e6e8e3}
+.ex-list{display:flex;flex-direction:column;background:#f7f8f4;border-radius:13px;overflow:hidden;margin-bottom:16px}
+.ex-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;text-align:left}
+.ex-row + .ex-row{border-top:1px solid var(--line)}
+.ex-row:active{background:#eef0eb}
+.ex-box{flex:none;width:19px;height:19px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #c6ccc6;display:flex;align-items:center;justify-content:center;background:#fff;color:#fff}
+.ex-row.on .ex-box{background:var(--accent);box-shadow:none}
+.ex-box svg{width:12px;height:12px;opacity:0}
+.ex-row.on .ex-box svg{opacity:1}
+.ex-main{flex:1;min-width:0;overflow:hidden}
+.ex-id{display:block;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-sub{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ex-amt{flex:none;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.ex-amt.pos{color:var(--pos)}
+.ex-amt.neg{color:var(--neg)}
+.ex-amt.zero{color:var(--muted)}
+/* ---------- 账号管理 / 数据备份 ---------- */
+.us-add{display:flex;gap:8px;margin-bottom:8px}
+.us-input{flex:1;min-width:0;height:42px;border-radius:11px;border:0;outline:0;background:#f7f8f4;box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.us-input:focus{background:#fff;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.us-btn{height:42px;padding:0 16px;border-radius:11px;background:#1c2a24;color:#fff;font-size:14px;font-weight:600}
+.us-btn:active{opacity:.88}
+.us-msg{min-height:18px;font-size:12.5px;color:var(--muted);margin-bottom:10px;padding-left:2px}
+.us-row{display:flex;align-items:center;gap:10px;padding:12px 12px;text-align:left}
+.us-row + .us-row{border-top:1px solid var(--line)}
+.us-phone{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.us-tag{flex:none;font-size:11px;color:var(--muted);background:#eef1ec;border-radius:6px;padding:2px 7px}
+.us-tag.adm{background:var(--amber-bg);color:var(--amber-ink)}
+.us-del{flex:none;font-size:12.5px;color:var(--neg);font-weight:600;padding:6px 8px;border-radius:8px}
+.us-del:active{background:#fbeae7}
+.bk-acts{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.bk-acts .btn{flex:none}
+.bk-file{position:relative;overflow:hidden;cursor:pointer}
+.bk-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.remark-input{width:100%;min-height:160px;border-radius:13px;background:#f7f8f4;border:1.5px solid transparent;padding:12px 13px;font-size:16px;line-height:1.65;color:var(--ink);resize:none;outline:0;display:block}
+.remark-input::placeholder{color:#b3bab5}
+.remark-input:focus{background:#fff;border-color:var(--accent)}
+.remark-text{font-size:15px;line-height:1.75;color:var(--ink);white-space:pre-wrap;word-break:break-word;padding:2px}
+.me-card{display:flex;align-items:center;gap:14px;background:#f7f8f4;border-radius:14px;padding:14px 16px}
+.me-avatar{width:46px;height:46px;border-radius:50%;background:#1c2a24;color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
+.me-phone{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.me-role{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ---------- menu / import / changelog ---------- */
+.menu-list{margin-top:12px;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.menu-row{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;text-align:left}
+.menu-row + .menu-row{border-top:1px solid var(--line)}
+.menu-row:active{background:#f7f8f4}
+.menu-row.static:active{background:transparent}
+.menu-ico{width:30px;height:30px;border-radius:9px;background:#f1f2ee;color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex:none}
+.menu-ico svg{width:16px;height:16px}
+.menu-label{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+.menu-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev-r{width:15px;height:15px;color:#b0b7b2;flex:none}
+.import-drop{position:relative;border-radius:15px;border:1.5px dashed #cfd5cf;background:#fafbf8;padding:34px 16px;text-align:center;margin-top:4px}
+.import-drop:active{background:#f3f5f0}
+.import-ico{width:44px;height:44px;border-radius:13px;background:#1c2a24;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.import-ico svg{width:20px;height:20px}
+.import-drop-title{font-size:15px;font-weight:600;color:var(--ink)}
+.import-drop-sub{font-size:12px;color:var(--muted);margin-top:5px}
+.import-drop-tip{font-size:12px;color:var(--muted);margin-top:9px;transition:color .15s}
+body.dragging-file .import-drop{border-color:var(--accent);border-style:solid;background:#edf5f1}
+body.dragging-file .import-drop-tip{color:var(--accent);font-weight:500}
+#importFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0}
+.import-err{margin-top:12px;background:var(--danger-bg);color:var(--neg);border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.5;word-break:break-word}
+.import-loading{padding:48px 0;text-align:center;color:var(--muted);font-size:14px}
+.import-file{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.import-file b{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.import-file span{font-size:12px;color:var(--muted);flex:none}
+.import-stats{display:flex;gap:8px;margin-top:11px}
+.import-stats span{flex:1;background:#f7f8f4;border-radius:10px;padding:9px 4px;text-align:center;font-size:12px;color:var(--muted)}
+.import-stats b{display:block;font-size:17px;color:var(--ink);font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+.import-map{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.65;word-break:break-all}
+.import-sub{font-size:12px;color:var(--muted);margin:16px 2px 7px;font-weight:500}
+.import-preview{background:#f7f8f4;border-radius:12px;padding:2px 12px}
+.ip-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.ip-row:last-child{border-bottom:0}
+.ip-id{font-family:var(--mono);font-weight:600;color:var(--accent);font-size:12px}
+.ip-text{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ip-prof{font-weight:600;font-variant-numeric:tabular-nums}
+.ip-more{font-size:12px;color:var(--muted);padding:9px 0;border-top:1px solid var(--line)}
+#bdTop{z-index:80}
+#sheetTop{z-index:90}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:rgba(24,32,29,.93);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 电脑 / 宽屏：铺开显示，手机保持上面的布局 ---------- */
+@media (min-width: 820px){
+  #app{max-width:1600px}
+  .topbar{padding:calc(env(safe-area-inset-top) + 16px) 28px 6px}
+  .brand h1{font-size:20px}
+  .role-tag{font-size:12px;padding:4px 9px}
+  .searchbar{padding:8px 28px 8px}
+  .search-box{max-width:460px;height:38px}
+  .search-box input{height:36px}
+  .sortbar,.filterbar{padding-left:28px;padding-right:28px;flex-wrap:wrap;overflow:visible}
+  .table-wrap{inset:2px 20px 14px;border-top:0;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+  .grid th{height:42px;padding:0 14px;font-size:12.5px}
+  .grid td{height:52px;padding:0 14px;font-size:13.5px}
+  .grid tbody tr:hover td{background:#fafbf8}
+  .grid tbody tr:hover td.sticky-col{background:#fafbf8}
+  .id-btn{line-height:52px;font-size:13.5px}
+  .remark-btn{line-height:52px;max-width:220px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-content:start;padding:6px 20px 110px}
+  .card{padding:16px 18px}
+  .card:hover{background:#fcfcfa}
+  .fab{right:30px;bottom:74px}
+  .sheet{max-width:620px}
+  .toast{bottom:36px}
+  .login-card{max-width:360px}
+  .login-title{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 登录 -->
+  <section id="loginView" class="view">
+    <form id="loginForm" class="login-card" novalidate>
+      <div class="login-logo">
+        <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+      </div>
+      <h1 class="login-title">面料进度表</h1>
+      <p class="login-sub">使用账号和密码登录</p>
+      <input id="phoneInput" class="login-input" type="tel" inputmode="numeric" maxlength="11" placeholder="手机号（账号）" autocomplete="username">
+      <input id="passwordInput" class="login-input login-pw" type="password" placeholder="密码" autocomplete="current-password">
+      <div id="loginErr" class="login-err"></div>
+      <button type="submit" class="login-btn">登录</button>
+    </form>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="mainView" class="view hidden">
+    <header class="topbar">
+      <div class="brand">
+        <h1>面料进度表</h1>
+        <span id="roleTag" class="role-tag">管理员</span>
+      </div>
+      <div class="top-actions">
+        <div class="seg" id="viewSeg">
+          <button type="button" data-view="table" class="on">表格</button>
+          <button type="button" data-view="card">卡片</button>
+        </div>
+        <button type="button" id="menuBtn" class="round-btn" aria-label="菜单">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="searchbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" placeholder="搜索单号 / 客户 / 面料" autocomplete="off" enterkeyhint="search">
+      </div>
+    </div>
+    <div class="sortbar" id="sortBar">
+      <svg class="sort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>
+      <button type="button" class="sort-chip on" data-sort="id">NF 单号<span class="arrow">↑</span></button>
+      <button type="button" class="sort-chip" data-sort="date">日期<span class="arrow">↓</span></button>
+      <button type="button" class="sort-chip" data-sort="customer">客户<span class="arrow">↑</span></button>
+      <button type="button" class="sort-chip" data-sort="owner">担当<span class="arrow">↑</span></button>
+      <button type="button" class="sort-chip" data-sort="fabricFactory">面料厂<span class="arrow">↑</span></button>
+      <span id="countText" class="count"></span>
+    </div>
+    <div class="filterbar" id="filterBar"></div>
+    <main id="content" class="content"></main>
+    <button type="button" id="fabAdd" class="fab hidden" aria-label="新增订单">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <div class="pagetabs" id="pageTabs">
+      <button type="button" data-page="all" class="on">全部</button>
+      <button type="button" data-page="factory">面料厂</button>
+    </div>
+  </section>
+</div>
+
+<!-- 订单卡片层 -->
+<div id="bdOrder" class="backdrop"></div>
+<section id="sheetOrder" class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-inner">
+    <div class="handle"></div>
+    <div class="sheet-head" id="orderHead"></div>
+    <div class="sheet-body" id="orderBody"></div>
+    <div class="sheet-foot hidden" id="orderFoot"></div>
+  </div>
+</section>
+
+<!-- 二级层：下单明细 / 备注 / 账号 -->
+<div id="bdSub" class="backdrop"></div>
+<section id="sheetSub" class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-inner">
+    <div class="handle"></div>
+    <div class="sheet-head" id="subHead"></div>
+    <div class="sheet-body" id="subBody"></div>
+    <div class="sheet-foot hidden" id="subFoot"></div>
+  </div>
+</section>
+
+<!-- 三级层：导入 Excel / 版本记录 -->
+<div id="bdTop" class="backdrop"></div>
+<section id="sheetTop" class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-inner">
+    <div class="handle"></div>
+    <div class="sheet-head" id="topHead"></div>
+    <div class="sheet-body" id="topBody"></div>
+    <div class="sheet-foot hidden" id="topFoot"></div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var API_URL = 'https://fabric-schedule-d5fuqfmj8bb764f3-1568623612.ap-shanghai.app.tcloudbase.com/api';
+  var K_SESSION = 'fabric.session.v2';
+  var NEW_ID = '__new__';
+
+  var ICON = {
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chevRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M8 9l4-4 4 4M4 19h16"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v11M8 12l4 4 4-4M4 19h16"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>',
+    archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1.5"/><path d="M6 9v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>'
+  };
+
+  var APP_VERSION = '1.9.1';
+
+  var state = {
+    session: null,
+    orders: [],
+    version: 0,
+    loaded: false,
+    loading: false,
+    loadError: false,
+    view: 'table',
+    page: 'all',
+    query: '',
+    sort: {key: 'id', dir: 1},
+    ownerFilter: '',
+    sheet: null,
+    newOrder: null,
+    sub: null,
+    top: null
+  };
+
+  /* ---------- utils ---------- */
+  function $(sel){ return document.querySelector(sel); }
+
+  function esc(s){
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function num(v){
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : 0;
+  }
+  function round2(n){ return Math.round(n * 100) / 100; }
+  function isEmpty(v){ return v === '' || v === null || v === undefined; }
+  function fmtNum(v){
+    if(isEmpty(v)) return '—';
+    var n = Number(v);
+    if(!isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN', {maximumFractionDigits: 2});
+  }
+  function money(n){
+    if(!isFinite(n)) n = 0;
+    var r = Math.round(n * 100) / 100;
+    var sign = r > 0 ? '+' : (r < 0 ? '-' : '');
+    var abs = Math.abs(r);
+    var s = abs.toLocaleString('zh-CN', {minimumFractionDigits: Math.abs(abs - Math.round(abs)) < 1e-9 ? 0 : 2, maximumFractionDigits: 2});
+    return sign + '¥' + s;
+  }
+  function shortDate(v){
+    var s = String(v || '');
+    return s.length >= 10 ? s.slice(2, 4) + '-' + s.slice(5, 10) : s;
+  }
+  function todayISO(){
+    var d = new Date();
+    var p = function(x){ return String(x).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function maskPhone(p){
+    p = String(p || '');
+    return p.slice(0, 3) + '****' + p.slice(-4);
+  }
+  /* 发货与结算分组：每组 发货数/进价/结账米数/结账价，最多 4 组。
+     总表展示合计与均价：发货数、结账米数取合计；进价按发货数加权平均，结账价按结账米数加权平均。 */
+  var MAX_GROUPS = 4;
+  function emptyGroup(){
+    return {shipped:'', costPrice:'', settleMeters:'', settlePrice:'', billNo:''};
+  }
+  function groupTotals(o){
+    var gs = Array.isArray(o.groups) ? o.groups : [];
+    var shipped = 0, settle = 0, costAmt = 0, settleAmt = 0;
+    var cpSum = 0, cpCnt = 0, spSum = 0, spCnt = 0;
+    for(var i = 0; i < gs.length; i++){
+      var g = gs[i] || {};
+      var s = num(g.shipped), c = num(g.costPrice), m = num(g.settleMeters), p = num(g.settlePrice);
+      shipped += s; settle += m; costAmt += s * c; settleAmt += m * p;
+      if(!isEmpty(g.costPrice)){ cpSum += c; cpCnt++; }
+      if(!isEmpty(g.settlePrice)){ spSum += p; spCnt++; }
+    }
+    var costPrice = shipped > 0 ? round2(costAmt / shipped) : (cpCnt ? round2(cpSum / cpCnt) : 0);
+    var settlePrice = settle > 0 ? round2(settleAmt / settle) : (spCnt ? round2(spSum / spCnt) : 0);
+    return {
+      shipped: round2(shipped), settleMeters: round2(settle),
+      costAmt: round2(costAmt), settleAmt: round2(settleAmt),
+      costPrice: costPrice, settlePrice: settlePrice
+    };
+  }
+  function syncGroupTotals(o){
+    var t = groupTotals(o);
+    o.shipped = t.shipped;
+    o.settleMeters = t.settleMeters;
+    o.costPrice = t.costPrice;
+    o.settlePrice = t.settlePrice;
+    return t;
+  }
+  function normalizeGroups(o){
+    if(!o || typeof o !== 'object') return o;
+    if(!Array.isArray(o.groups)){
+      var g = {
+        shipped: isEmpty(o.shipped) ? '' : o.shipped,
+        costPrice: isEmpty(o.costPrice) ? '' : o.costPrice,
+        settleMeters: isEmpty(o.settleMeters) ? '' : o.settleMeters,
+        settlePrice: isEmpty(o.settlePrice) ? '' : o.settlePrice,
+        billNo: ''
+      };
+      var hasVal = num(g.shipped) || num(g.costPrice) || num(g.settleMeters) || num(g.settlePrice);
+      o.groups = hasVal ? [g] : [];
+    }
+    o.groups = o.groups.slice(0, MAX_GROUPS).map(function(x){
+      x = x || {};
+      return {
+        shipped: isEmpty(x.shipped) ? '' : x.shipped,
+        costPrice: isEmpty(x.costPrice) ? '' : x.costPrice,
+        settleMeters: isEmpty(x.settleMeters) ? '' : x.settleMeters,
+        settlePrice: isEmpty(x.settlePrice) ? '' : x.settlePrice,
+        billNo: x.billNo === null || x.billNo === undefined ? '' : String(x.billNo)
+      };
+    });
+    try{ delete o.shipItems; delete o.settleItems; }catch(e){}
+    syncGroupTotals(o);
+    return o;
+  }
+  function profitOf(o){
+    if(Array.isArray(o.groups)){
+      var t = groupTotals(o);
+      return round2((t.settleAmt - t.costAmt - num(o.otherCost)) * 0.97);
+    }
+    return round2((num(o.settleMeters) * num(o.settlePrice) - num(o.shipped) * num(o.costPrice) - num(o.otherCost)) * 0.97);
+  }
+  function fabricAmtOf(o){
+    if(Array.isArray(o.groups)){
+      return round2(groupTotals(o).costAmt + num(o.otherCost));
+    }
+    return round2(num(o.shipped) * num(o.costPrice) + num(o.otherCost));
+  }
+  function payableOf(o){
+    return round2(num(o.invoiceAmount) - num(o.paidAmount));
+  }
+  function profitClass(p){
+    return p > 0.004 ? 'pos' : (p < -0.004 ? 'neg' : 'zero');
+  }
+  function isAdmin(){
+    return !!(state.session && state.session.role === 'admin');
+  }
+  function sumMeters(items){
+    return round2((items || []).reduce(function(s, it){ return s + num(it.meters); }, 0));
+  }
+  var DETAILS = {
+    items:  {kind:'items', title:'下单明细', arr:'items', field:'qty', labelPH:'颜色 / 款号', numPH:'米数', unit:'m', sync:'下单数', tip:'保存并同步下单数'},
+    ship:   {kind:'pair',  title:'发货明细', qtyKey:'shipped',      priceKey:'costPrice',   qtyLabel:'发货数',   priceLabel:'进价',   unit:'m', sync:'发货数',   tip:'保存并同步发货数'},
+    settle: {kind:'pair',  title:'结账明细', qtyKey:'settleMeters', priceKey:'settlePrice', qtyLabel:'结账米数', priceLabel:'结账价', unit:'m', sync:'结账米数', tip:'保存并同步结账米数'}
+  };
+  function detailRows(o, cfg){
+    if(cfg.kind === 'pair'){
+      var gs = Array.isArray(o.groups) ? o.groups : [];
+      return gs.filter(function(g){
+        return !isEmpty(g[cfg.qtyKey]) || !isEmpty(g[cfg.priceKey]);
+      });
+    }
+    var arr = o[cfg.arr];
+    if(arr && arr.length) return arr;
+    var v = num(o[cfg.field]);
+    return v ? [{color:'', meters:v}] : [];
+  }
+  function detailDraftFor(o, cfg){
+    if(cfg.kind === 'pair'){
+      var gs = Array.isArray(o.groups) ? o.groups : [];
+      if(!gs.length) return [emptyGroup()];
+      return gs.slice(0, MAX_GROUPS).map(function(g){
+        return {
+          shipped: isEmpty(g.shipped) ? '' : g.shipped,
+          costPrice: isEmpty(g.costPrice) ? '' : g.costPrice,
+          settleMeters: isEmpty(g.settleMeters) ? '' : g.settleMeters,
+          settlePrice: isEmpty(g.settlePrice) ? '' : g.settlePrice,
+          billNo: g.billNo === null || g.billNo === undefined ? '' : g.billNo
+        };
+      });
+    }
+    return detailRows(o, cfg).map(function(it){ return {color: it.color || '', meters: isEmpty(it.meters) ? '' : it.meters}; });
+  }
+  function pairStats(rows, qk, pk){
+    var qty = 0, amt = 0, pSum = 0, pCnt = 0;
+    (rows || []).forEach(function(g){
+      var q = num(g[qk]), p = num(g[pk]);
+      qty += q; amt += q * p;
+      if(!isEmpty(g[pk])){ pSum += p; pCnt++; }
+    });
+    return {qty: round2(qty), amt: round2(amt), avg: qty > 0 ? round2(amt / qty) : (pCnt ? round2(pSum / pCnt) : 0)};
+  }
+
+  /* ---------- sorting ---------- */
+  function idKey(id){
+    var m = /^NF(\d{4})(?:-(\d+))?$/i.exec(String(id || '').trim());
+    if(!m) return {main: Number.MAX_SAFE_INTEGER, sub: Number.MAX_SAFE_INTEGER};
+    return {main: parseInt(m[1], 10), sub: m[2] ? parseInt(m[2], 10) : 0};
+  }
+  function compareOrders(a, b){
+    var ka = idKey(a.id), kb = idKey(b.id);
+    if(ka.main !== kb.main) return ka.main - kb.main;
+    if(ka.sub !== kb.sub) return ka.sub - kb.sub;
+    return String(a.id).localeCompare(String(b.id));
+  }
+  function visibleOrders(){
+    var q = state.query.trim().toLowerCase();
+    var list = sortOrders(state.orders);
+    if(state.ownerFilter){
+      list = list.filter(function(o){ return String(o.owner || '').trim() === state.ownerFilter; });
+    }
+    if(q){
+      list = list.filter(function(o){
+        return [o.id, o.customer, o.fabricName, o.owner, o.fabricOwner, o.fabricFactory, o.garmentFactory, o.remark]
+          .join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    return list;
+  }
+
+  function renderFilterBar(){
+    var bar = $('#filterBar');
+    if(!bar) return;
+    var owners = [];
+    state.orders.forEach(function(o){
+      var v = String(o.owner || '').trim();
+      if(v && owners.indexOf(v) === -1) owners.push(v);
+    });
+    owners.sort(function(a, b){ return a.localeCompare(b, 'zh-CN'); });
+    if(state.ownerFilter && owners.indexOf(state.ownerFilter) === -1) state.ownerFilter = '';
+    var sl = bar.scrollLeft;
+    var html = '<svg class="sort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.2V19l-4 2v-7.8L3 5z"/></svg>';
+    html += '<button type="button" class="filter-chip' + (state.ownerFilter === '' ? ' on' : '') + '" data-owner="">全部</button>';
+    owners.forEach(function(v){
+      html += '<button type="button" class="filter-chip' + (state.ownerFilter === v ? ' on' : '') + '" data-owner="' + esc(v) + '">' + esc(v) + '</button>';
+    });
+    bar.innerHTML = html;
+    bar.scrollLeft = sl;
+  }
+
+  var SORT_FIELDS = {
+    id: {label: 'NF 单号', defDir: 1},
+    date: {label: '日期', defDir: -1},
+    customer: {label: '客户', defDir: 1},
+    owner: {label: '担当', defDir: 1},
+    fabricFactory: {label: '面料厂', defDir: 1}
+  };
+
+  function sortOrders(list){
+    var s = state.sort;
+    return list.slice().sort(function(a, b){
+      if(s.key === 'id') return s.dir * compareOrders(a, b);
+      var av = s.key === 'date' ? String(a.date || '') : String(a[s.key] || '');
+      var bv = s.key === 'date' ? String(b.date || '') : String(b[s.key] || '');
+      if(!av && !bv) return compareOrders(a, b);
+      if(!av) return 1;
+      if(!bv) return -1;
+      var c;
+      if(s.key === 'date') c = av < bv ? -1 : (av > bv ? 1 : 0);
+      else c = av.localeCompare(bv, 'zh-CN');
+      if(c === 0) return compareOrders(a, b);
+      return s.dir * c;
+    });
+  }
+
+  function renderSortBar(){
+    var chips = document.querySelectorAll('#sortBar .sort-chip');
+    for(var i = 0; i < chips.length; i++){
+      var k = chips[i].getAttribute('data-sort');
+      var on = k === state.sort.key;
+      chips[i].classList.toggle('on', on);
+      var ar = chips[i].querySelector('.arrow');
+      if(ar) ar.textContent = on ? (state.sort.dir === 1 ? '↑' : '↓') : '';
+    }
+  }
+
+  /* ---------- cloud api ---------- */
+  function apiCall(action, payload){
+    var body = {action: action};
+    if(payload) for(var k in payload){ if(Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k]; }
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); }).then(function(j){
+      return (j && typeof j === 'object') ? j : {ok: false, err: 'bad_response'};
+    }).catch(function(){
+      return {ok: false, err: 'network'};
+    });
+  }
+
+  /* ---------- storage (cloud) ---------- */
+  var saveTimer = null;
+  var savingNow = false, saveQueued = false;
+
+  function onSessionLost(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    savingNow = false; saveQueued = false;
+    try{ localStorage.removeItem(K_SESSION); }catch(e){}
+    state.session = null;
+    state.orders = [];
+    state.version = 0;
+    state.loaded = false;
+    state.loading = false;
+    state.loadError = false;
+    state.sheet = null;
+    state.newOrder = null;
+    state.sub = null;
+    closeTop();
+    closeSub();
+    hideOverlay('#sheetOrder', '#bdOrder');
+    $('#phoneInput').value = '';
+    $('#passwordInput').value = '';
+    render();
+    $('#loginErr').textContent = '登录已失效，请重新登录';
+  }
+
+  function persistNow(){
+    clearTimeout(saveTimer); saveTimer = null;
+    if(!state.session || !state.session.token || state.session.role !== 'admin') return;
+    if(!state.loaded){
+      toast('云端连接失败，请稍后重试');
+      return;
+    }
+    if(savingNow){ saveQueued = true; return; }
+    savingNow = true;
+    apiCall('save', {token: state.session.token, orders: state.orders}).then(function(j){
+      savingNow = false;
+      if(j.ok){
+        if(typeof j.version === 'number') state.version = j.version;
+      } else if(j.err === 'unauthorized' || j.err === 'forbidden'){
+        onSessionLost();
+        return;
+      } else {
+        toast('保存失败，请检查网络后重试');
+      }
+      if(saveQueued){ saveQueued = false; persistNow(); }
+    });
+  }
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      saveTimer = null;
+      persistNow();
+      renderContent();
+    }, 700);
+  }
+  function flushSave(){
+    if(saveTimer){
+      clearTimeout(saveTimer); saveTimer = null;
+      persistNow();
+      renderContent();
+    }
+  }
+  function loadFromCloud(silent){
+    if(!state.session || !state.session.token) return Promise.resolve(false);
+    return apiCall('load', {token: state.session.token}).then(function(j){
+      if(!j.ok){
+        if(j.err === 'unauthorized' || j.err === 'forbidden'){ onSessionLost(); return false; }
+        state.loading = false;
+        if(!state.loaded) state.loadError = true;
+        if(!silent) toast('网络异常，请稍后重试');
+        render();
+        return false;
+      }
+      if(typeof j.role === 'string' && j.role) state.session.role = j.role;
+      var ver = typeof j.version === 'number' ? j.version : 0;
+      var wasLoading = state.loading;
+      state.loading = false;
+      state.loadError = false;
+      if(!state.loaded || ver !== state.version){
+        state.version = ver;
+        state.orders = Array.isArray(j.orders) ? j.orders.map(normalizeGroups) : [];
+        state.loaded = true;
+        render();
+      } else if(wasLoading){
+        render();
+      }
+      return true;
+    });
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- render: list ---------- */
+  function emptyHTML(title, sub){
+    return '<div class="empty"><div class="empty-title">' + esc(title) + '</div>' +
+      (sub ? '<div class="empty-sub">' + esc(sub) + '</div>' : '') + '</div>';
+  }
+
+  function tableHTML(list){
+    if(!state.orders.length) return emptyHTML('还没有订单', isAdmin() ? '点右下角 + 新建第一张订单' : '');
+    if(!list.length) return emptyHTML('没有符合条件的订单', '');
+    var rows = list.map(function(o){
+      var p = profitOf(o);
+      var remark = String(o.remark || '').trim();
+      return '<tr>' +
+        '<td class="sticky-col"><button type="button" class="id-btn" data-act="open" data-id="' + esc(o.id) + '">' + esc(o.id) + '</button></td>' +
+        '<td>' + esc(shortDate(o.date)) + '</td>' +
+        '<td>' + esc(o.owner || '') + '</td>' +
+        '<td>' + esc(o.customer || '') + '</td>' +
+        '<td>' + esc(o.fabricOwner || '') + '</td>' +
+        '<td>' + esc(o.fabricName || '') + '</td>' +
+        '<td class="num"><button type="button" class="qty-chip" data-act="items" data-id="' + esc(o.id) + '"><span>' + fmtNum(num(o.qty)) + '</span>' + ICON.chevDown + '</button></td>' +
+        '<td class="num"><button type="button" class="num-chip" data-act="ship" data-id="' + esc(o.id) + '"><span>' + fmtNum(num(o.shipped)) + '</span>' + ICON.chevDown + '</button></td>' +
+        '<td class="num">' + fmtNum(o.costPrice) + '</td>' +
+        '<td class="num"><button type="button" class="num-chip" data-act="settle" data-id="' + esc(o.id) + '"><span>' + fmtNum(num(o.settleMeters)) + '</span>' + ICON.chevDown + '</button></td>' +
+        '<td class="num">' + fmtNum(o.settlePrice) + '</td>' +
+        '<td class="num">' + fmtNum(o.otherCost) + '</td>' +
+        '<td>' + esc(o.fabricFactory || '') + '</td>' +
+        '<td>' + esc(o.garmentFactory || '') + '</td>' +
+        '<td class="num profit-cell ' + profitClass(p) + '">' + money(p) + '</td>' +
+        '<td><button type="button" class="remark-btn' + (remark ? '' : ' empty') + '" data-act="remark" data-id="' + esc(o.id) + '">' + esc(remark || '—') + '</button></td>' +
+      '</tr>';
+    }).join('');
+    return '<div class="table-wrap"><table class="grid">' +
+      '<thead><tr>' +
+        '<th class="sticky-col">NF单号</th><th>日期</th><th>担当</th><th>客户</th><th>面料担当</th><th>面料名称</th>' +
+        '<th class="num amber">下单数</th><th class="num">发货数</th><th class="num">进价</th><th class="num">结账米数</th><th class="num">结账价</th><th class="num">其他费用</th>' +
+        '<th>面料厂</th><th>服装厂</th><th class="num">利润</th><th>备注</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+    '</table></div>';
+  }
+
+  function cardGroupsHTML(o){
+    var gs = Array.isArray(o.groups) ? o.groups : [];
+    var rows = gs.filter(function(g){
+      return !isEmpty(g.shipped) || !isEmpty(g.costPrice) || !isEmpty(g.settleMeters) || !isEmpty(g.settlePrice);
+    });
+    if(!rows.length) return '';
+    return '<div class="card-groups">' + rows.map(function(g, i){
+      return '<div class="cg-row">' +
+        '<span class="cg-no">' + (i + 1) + '</span>' +
+        '<span class="cg-cell">发货 ' + fmtNum(num(g.shipped)) + ' × ' + fmtNum(num(g.costPrice)) + '</span>' +
+        '<span class="cg-cell">结账 ' + fmtNum(num(g.settleMeters)) + ' × ' + fmtNum(num(g.settlePrice)) + '</span>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function cardsHTML(list){
+    if(!state.orders.length) return emptyHTML('还没有订单', isAdmin() ? '点右下角 + 新建第一张订单' : '');
+    if(!list.length) return emptyHTML('没有符合条件的订单', '');
+    var cards = list.map(function(o){
+      var p = profitOf(o);
+      var remark = String(o.remark || '').trim();
+      var sub = [o.fabricName, shortDate(o.date), o.owner ? '担当 ' + o.owner : ''].filter(Boolean).join(' · ');
+      return '<article class="card" data-act="open" data-id="' + esc(o.id) + '">' +
+        '<div class="card-top">' +
+          '<span class="card-id">' + esc(o.id) + '</span>' +
+          '<span class="card-cust">' + esc(o.customer || '') + '</span>' +
+          '<span class="card-profit ' + profitClass(p) + '">' + money(p) + '</span>' +
+        '</div>' +
+        '<div class="card-sub">' + esc(sub) + '</div>' +
+        cardGroupsHTML(o) +
+        '<div class="card-pills">' +
+          '<span class="pill amber">下单 ' + fmtNum(num(o.qty)) + 'm</span>' +
+          '<span class="pill">发货 ' + fmtNum(num(o.shipped)) + 'm</span>' +
+          '<span class="pill">进价 ' + fmtNum(o.costPrice) + '</span>' +
+          '<span class="pill">结账 ' + fmtNum(num(o.settleMeters)) + 'm</span>' +
+          '<span class="pill">结账价 ' + fmtNum(o.settlePrice) + '</span>' +
+          '<button type="button" class="pill ghost" data-act="remark" data-id="' + esc(o.id) + '">备注 ' + ICON.chevRight + '</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="cards">' + cards + '</div>';
+  }
+
+  function factoryTableHTML(list){
+    if(!state.orders.length) return emptyHTML('还没有订单', isAdmin() ? '点右下角 + 新建第一张订单' : '');
+    if(!list.length) return emptyHTML('没有符合条件的订单', '');
+    var rows = list.map(function(o){
+      var pay = payableOf(o);
+      return '<tr>' +
+        '<td class="sticky-col"><button type="button" class="id-btn" data-act="open" data-id="' + esc(o.id) + '">' + esc(o.id) + '</button></td>' +
+        '<td>' + esc(o.fabricFactory || '') + '</td>' +
+        '<td class="num">' + fmtNum(fabricAmtOf(o)) + '</td>' +
+        '<td class="num">' + fmtNum(o.invoiceAmount) + '</td>' +
+        '<td class="num">' + fmtNum(o.paidAmount) + '</td>' +
+        '<td class="num profit-cell ' + (pay > 0.004 ? 'neg' : (pay < -0.004 ? 'pos' : 'zero')) + '">' + fmtNum(pay) + '</td>' +
+      '</tr>';
+    }).join('');
+    var foot = '';
+    if(String(state.query || '').trim()){
+      var sFab = 0, sInv = 0, sPaid = 0, sPay = 0;
+      list.forEach(function(o){
+        sFab += fabricAmtOf(o); sInv += num(o.invoiceAmount); sPaid += num(o.paidAmount); sPay += payableOf(o);
+      });
+      foot = '<tfoot><tr class="sum-row">' +
+        '<td class="sticky-col">合计</td>' +
+        '<td></td>' +
+        '<td class="num">' + fmtNum(round2(sFab)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sInv)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sPaid)) + '</td>' +
+        '<td class="num">' + fmtNum(round2(sPay)) + '</td>' +
+      '</tr></tfoot>';
+    }
+    return '<div class="table-wrap"><table class="grid">' +
+      '<thead><tr>' +
+        '<th class="sticky-col">NF单号</th><th>面料厂</th><th class="num">面料金额</th><th class="num">开票金额</th><th class="num">已付款金额</th><th class="num">应付款</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+      foot +
+    '</table></div>';
+  }
+
+  function factoryCardsHTML(list){
+    if(!state.orders.length) return emptyHTML('还没有订单', isAdmin() ? '点右下角 + 新建第一张订单' : '');
+    if(!list.length) return emptyHTML('没有符合条件的订单', '');
+    var cards = list.map(function(o){
+      var pay = payableOf(o);
+      return '<article class="card" data-act="open" data-id="' + esc(o.id) + '">' +
+        '<div class="card-top">' +
+          '<span class="card-id">' + esc(o.id) + '</span>' +
+          '<span class="card-cust">' + esc(o.fabricFactory || '') + '</span>' +
+          '<span class="card-profit ' + (pay > 0.004 ? 'neg' : (pay < -0.004 ? 'pos' : 'zero')) + '">' + fmtNum(pay) + '</span>' +
+        '</div>' +
+        '<div class="card-sub">面料金额 ' + fmtNum(fabricAmtOf(o)) + ' · 开票 ' + fmtNum(o.invoiceAmount) + ' · 已付 ' + fmtNum(o.paidAmount) + '</div>' +
+        '<div class="card-pills">' +
+          '<button type="button" class="pill amber" data-act="open" data-id="' + esc(o.id) + '">NF号 ' + esc(o.id) + '</button>' +
+          '<span class="pill">应付款 ' + fmtNum(pay) + '</span>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="cards">' + cards + '</div>';
+  }
+
+  function renderContent(resetScroll){
+    var c = $('#content');
+    if(state.loading){
+      c.innerHTML = emptyHTML('正在加载…', '');
+      $('#countText').textContent = '';
+      return;
+    }
+    if(!state.loaded){
+      if(state.loadError){
+        c.innerHTML = '<div class="empty"><div class="empty-title">云端连接失败</div>' +
+          '<div class="empty-sub">数据没有丢失，请检查网络后重试</div>' +
+          '<button type="button" class="retry-btn" data-act="reload">重试</button></div>';
+      } else {
+        c.innerHTML = emptyHTML('正在加载…', '');
+      }
+      $('#countText').textContent = '';
+      return;
+    }
+    var list = visibleOrders();
+    renderFilterBar();
+    var prev = c.querySelector('.table-wrap') || c.querySelector('.cards');
+    var pos = (!resetScroll && prev) ? {l: prev.scrollLeft, t: prev.scrollTop} : null;
+    if(state.page === 'factory'){
+      c.innerHTML = state.view === 'table' ? factoryTableHTML(list) : factoryCardsHTML(list);
+    } else {
+      c.innerHTML = state.view === 'table' ? tableHTML(list) : cardsHTML(list);
+    }
+    $('#countText').textContent = list.length + ' 单';
+    if(pos){
+      var next = c.querySelector('.table-wrap') || c.querySelector('.cards');
+      if(next){
+        next.scrollTop = pos.t;
+        if(state.view === 'table') next.scrollLeft = pos.l;
+      }
+    }
+  }
+
+  function render(){
+    var logged = !!state.session;
+    $('#loginView').classList.toggle('hidden', logged);
+    $('#mainView').classList.toggle('hidden', !logged);
+    if(!logged) return;
+    var admin = isAdmin();
+    var tag = $('#roleTag');
+    tag.textContent = admin ? '管理员' : '只读';
+    tag.classList.toggle('viewer', !admin);
+    $('#fabAdd').classList.toggle('hidden', !admin || !state.loaded);
+    var segs = document.querySelectorAll('#viewSeg button');
+    for(var i = 0; i < segs.length; i++){
+      segs[i].classList.toggle('on', segs[i].getAttribute('data-view') === state.view);
+    }
+    var pgs = document.querySelectorAll('#pageTabs button');
+    for(var j = 0; j < pgs.length; j++){
+      pgs[j].classList.toggle('on', pgs[j].getAttribute('data-page') === state.page);
+    }
+    renderSortBar();
+    renderContent();
+  }
+
+  /* ---------- overlays ---------- */
+  function showOverlay(sheetSel, bdSel){
+    $(bdSel).classList.add('show');
+    $(sheetSel).classList.add('show');
+  }
+  function hideOverlay(sheetSel, bdSel){
+    $(bdSel).classList.remove('show');
+    $(sheetSel).classList.remove('show');
+  }
+
+  function resolveOrder(id){
+    if(id === NEW_ID) return state.newOrder;
+    for(var i = 0; i < state.orders.length; i++){
+      if(state.orders[i].id === id) return state.orders[i];
+    }
+    return null;
+  }
+
+  /* ---------- order sheet ---------- */
+  function groupEditorHTML(o, hint, editable){
+    var gs = Array.isArray(o.groups) ? o.groups : [];
+    var t = groupTotals(o);
+    var rows = [];
+    gs.forEach(function(g, gi){
+      if(!isEmpty(g.shipped) || !isEmpty(g.costPrice) || !isEmpty(g.settleMeters) || !isEmpty(g.settlePrice)){
+        rows.push({g: g, gi: gi});
+      }
+    });
+    var html = '<div class="grp-list" id="grpList">';
+    if(!rows.length){
+      html += '<div class="nil pad-sm">' + esc(hint || '还没有分组数据，在总表点发货数 / 结账米数按行添加') + '</div>';
+    }
+    rows.forEach(function(r, i){
+      var g = r.g, gi = r.gi;
+      var bill = String(g.billNo || '').trim();
+      var billHtml = editable
+        ? '<span class="grp-bill"><label>结账单号</label><input type="text" data-bill="' + gi + '" value="' + esc(g.billNo || '') + '" placeholder="未填写" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></span>'
+        : '<span class="grp-bill"><label>结账单号</label><b>' + (bill ? esc(bill) : '—') + '</b></span>';
+      html += '<div class="grp-card">' +
+        '<div class="grp-head"><span class="grp-no">第 ' + (i + 1) + ' 组</span>' + billHtml + '</div>' +
+        '<div class="grp-grid">' +
+          '<div class="grp-f"><label>发货数</label><div class="gv">' + fmtNum(g.shipped) + '</div></div>' +
+          '<div class="grp-f"><label>进价</label><div class="gv">' + fmtNum(g.costPrice) + '</div></div>' +
+          '<div class="grp-f"><label>结账米数</label><div class="gv">' + fmtNum(g.settleMeters) + '</div></div>' +
+          '<div class="grp-f"><label>结账价</label><div class="gv">' + fmtNum(g.settlePrice) + '</div></div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+    html += '<div class="grp-sum" id="grpSum">' +
+      '<div class="gs-item"><span>发货数合计</span><b id="gsShipped">' + fmtNum(t.shipped) + ' m</b></div>' +
+      '<div class="gs-item"><span>进价均价</span><b id="gsCost">' + fmtNum(t.costPrice) + '</b></div>' +
+      '<div class="gs-item"><span>结账米数合计</span><b id="gsSettle">' + fmtNum(t.settleMeters) + ' m</b></div>' +
+      '<div class="gs-item"><span>结账价均价</span><b id="gsSettlePrice">' + fmtNum(t.settlePrice) + '</b></div>' +
+    '</div>';
+    return html;
+  }
+
+  function renderOrderSheet(){
+    var sheet = state.sheet;
+    if(!sheet || sheet.type !== 'order') return;
+    var isNew = sheet.mode === 'new';
+    var o = isNew ? state.newOrder : resolveOrder(sheet.id);
+    if(!o){ closeOrder(); return; }
+
+    var editable = isAdmin() && sheet.mode !== 'view';
+    var p = profitOf(o);
+    var pcls = profitClass(p);
+    var remark = String(o.remark || '').trim();
+    var inner = document.querySelector('#sheetOrder .sheet-inner');
+    var head = $('#orderHead'), body = $('#orderBody'), foot = $('#orderFoot');
+
+    head.innerHTML = '<div class="oh-main">' +
+        '<div class="oh-id' + (isNew ? ' txt' : '') + '">' + (isNew ? '新建订单' : esc(o.id)) + '</div>' +
+        (isNew ? '' : '<div class="oh-sub">' + esc([o.customer, shortDate(o.date)].filter(Boolean).join(' · ') || '—') + '</div>') +
+      '</div>' +
+      '<button type="button" class="close-btn" data-close="order" aria-label="关闭">' + ICON.close + '</button>';
+
+    function fieldBox(label, key, numeric, extra){
+      extra = extra || {};
+      var cls = 'field' + (extra.full ? ' full' : '');
+      if(editable){
+        var type = extra.type || 'text';
+        var im = (type === 'text' && numeric) ? ' inputmode="decimal"' : '';
+        return '<div class="' + cls + '"><label>' + label + '</label>' +
+          '<input data-field="' + key + '" type="' + type + '"' + im + ' value="' + esc(o[key] === null || o[key] === undefined ? '' : o[key]) + '" placeholder="' + esc(extra.ph || '') + '" autocomplete="off" enterkeyhint="done">' +
+        '</div>';
+      }
+      var raw = o[key];
+      var text, nil = false;
+      if(isEmpty(raw)){ text = '—'; nil = true; }
+      else text = numeric ? fmtNum(raw) : esc(raw);
+      return '<div class="' + cls + '"><label>' + label + '</label><div class="val' + (nil ? ' nil' : '') + '">' + text + '</div></div>';
+    }
+
+    function roField(label, val, unit){
+      return '<div class="field"><label>' + label + '</label><div class="val">' + val + (unit ? ' <span class="unit">' + unit + '</span>' : '') + '</div></div>';
+    }
+    function detailLink(kind, label, val, unit){
+      return '<button type="button" class="link-field" data-act="open-detail" data-detail="' + kind + '">' +
+        '<div class="lf-main"><label>' + label + '</label><div class="val">' + val + (unit ? ' <span class="unit">' + unit + '</span>' : '') + '</div></div>' +
+        ICON.chevRight +
+      '</button>';
+    }
+
+    var idField = isNew
+      ? '<div class="field full"><label>NF单号</label><input class="id-in" data-field="id" type="text" value="' + esc(o.id || '') + '" placeholder="NF0019" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>'
+      : '';
+
+    var gt = groupTotals(o);
+    var hasG = Array.isArray(o.groups);
+    var revNow = hasG ? gt.settleAmt : round2(num(o.settleMeters) * num(o.settlePrice));
+    var costNow = hasG ? gt.costAmt : round2(num(o.shipped) * num(o.costPrice));
+
+    body.innerHTML =
+      '<div class="profit-card">' +
+        '<div>' +
+          '<div class="profit-label">利润</div>' +
+          '<div class="profit-big ' + pcls + '" id="profitBig">' + money(p) + '</div>' +
+        '</div>' +
+        '<div class="profit-side">' +
+          '<div>结账收入 <span id="revTxt">' + fmtNum(revNow) + '</span></div>' +
+          '<div>发货成本 <span id="costTxt">' + fmtNum(costNow) + '</span></div>' +
+          '<div>其他费用 <span id="otherTxt">' + fmtNum(round2(num(o.otherCost))) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="section-label">基本信息</div>' +
+      '<div class="fields">' +
+        idField +
+        fieldBox('日期', 'date', false, {type: editable ? 'date' : 'text'}) +
+        fieldBox('担当', 'owner', false) +
+        fieldBox('客户', 'customer', false) +
+        fieldBox('面料担当', 'fabricOwner', false) +
+        fieldBox('面料名称', 'fabricName', false, {full: true}) +
+      '</div>' +
+
+      '<div class="section-label">进度与结算</div>' +
+      '<div class="fields">' +
+        (isNew ? detailLink('items', '下单数', fmtNum(num(o.qty)), 'm') : roField('下单数', fmtNum(num(o.qty)), 'm')) +
+        (isNew ? detailLink('ship', '发货数', fmtNum(num(o.shipped)), 'm') : roField('发货数', fmtNum(num(o.shipped)), 'm')) +
+        roField('进价', fmtNum(o.costPrice)) +
+        (isNew ? detailLink('settle', '结账米数', fmtNum(num(o.settleMeters)), 'm') : roField('结账米数', fmtNum(num(o.settleMeters)), 'm')) +
+        roField('结账价', fmtNum(o.settlePrice)) +
+        fieldBox('其他费用', 'otherCost', true, {full: true}) +
+      '</div>' +
+      '<div class="section-label">发货与结算分组（每组 4 项，最多 ' + MAX_GROUPS + ' 组）</div>' +
+      groupEditorHTML(o, isNew ? '还没有分组数据，点上面发货数 / 结账米数按行添加' : '还没有分组数据，在总表点发货数 / 结账米数按行添加', editable) +
+
+      '<div class="section-label">面料厂结算</div>' +
+      '<div class="fields">' +
+        '<div class="field"><label>面料金额</label><div class="val" id="fabricAmtTxt">' + fmtNum(fabricAmtOf(o)) + '</div></div>' +
+        fieldBox('开票金额', 'invoiceAmount', true) +
+        fieldBox('已付款金额', 'paidAmount', true) +
+        '<div class="field"><label>应付款</label><div class="val" id="payableTxt">' + fmtNum(payableOf(o)) + '</div></div>' +
+      '</div>' +
+      '<div class="section-label">工厂</div>' +
+      '<div class="fields">' +
+        fieldBox('面料厂', 'fabricFactory', false) +
+        fieldBox('服装厂', 'garmentFactory', false) +
+      '</div>' +
+
+      '<div class="section-label">备注</div>' +
+      '<button type="button" class="link-field full" data-act="open-remark">' +
+        '<div class="lf-main"><div class="val' + (remark ? '' : ' nil') + '">' + esc(remark || '未填写') + '</div></div>' +
+        ICON.chevRight +
+      '</button>' +
+      '<div class="sheet-spacer"></div>';
+
+    if(isNew){
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn secondary" data-order-act="cancel-new">取消</button>' +
+        '<button type="button" class="btn primary" data-order-act="create">创建订单</button>';
+    } else if(editable){
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn secondary" data-order-act="add-sub">添加子单</button>' +
+        '<button type="button" class="btn danger" data-order-act="delete">删除此单</button>';
+    } else {
+      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+    }
+  }
+
+  function updateProfitUI(o){
+    var p = profitOf(o);
+    var big = $('#profitBig');
+    if(big){
+      big.textContent = money(p);
+      big.className = 'profit-big ' + profitClass(p);
+    }
+    var gt = groupTotals(o);
+    var hasG = Array.isArray(o.groups);
+    var revNow = hasG ? gt.settleAmt : round2(num(o.settleMeters) * num(o.settlePrice));
+    var costNow = hasG ? gt.costAmt : round2(num(o.shipped) * num(o.costPrice));
+    var rev = $('#revTxt'), cost = $('#costTxt'), oth = $('#otherTxt');
+    if(rev) rev.textContent = fmtNum(revNow);
+    if(cost) cost.textContent = fmtNum(costNow);
+    if(oth) oth.textContent = fmtNum(round2(num(o.otherCost)));
+    var fa = $('#fabricAmtTxt'), py = $('#payableTxt');
+    if(fa) fa.textContent = fmtNum(fabricAmtOf(o));
+    if(py) py.textContent = fmtNum(payableOf(o));
+    if(hasG){
+      var a = $('#gsShipped'), b = $('#gsCost'), c = $('#gsSettle'), d = $('#gsSettlePrice');
+      if(a) a.textContent = fmtNum(gt.shipped) + ' m';
+      if(b) b.textContent = fmtNum(gt.costPrice);
+      if(c) c.textContent = fmtNum(gt.settleMeters) + ' m';
+      if(d) d.textContent = fmtNum(gt.settlePrice);
+    }
+  }
+
+  function currentOrder(){
+    var sheet = state.sheet;
+    if(!sheet || sheet.type !== 'order') return null;
+    return sheet.mode === 'new' ? state.newOrder : resolveOrder(sheet.id);
+  }
+
+  function openOrder(id){
+    var o = resolveOrder(id);
+    if(!o) return;
+    state.sheet = {type: 'order', mode: isAdmin() ? 'edit' : 'view', id: id};
+    renderOrderSheet();
+    showOverlay('#sheetOrder', '#bdOrder');
+  }
+
+  function openNewOrder(draft){
+    state.newOrder = draft;
+    state.sheet = {type: 'order', mode: 'new', id: NEW_ID};
+    renderOrderSheet();
+    showOverlay('#sheetOrder', '#bdOrder');
+  }
+
+  function closeOrder(){
+    var sheet = state.sheet;
+    if(sheet && sheet.type === 'order' && sheet.mode !== 'new') flushSave();
+    hideOverlay('#sheetOrder', '#bdOrder');
+    state.sheet = null;
+    state.newOrder = null;
+    renderContent();
+  }
+
+  function nextMainId(){
+    var max = -1;
+    state.orders.forEach(function(o){
+      var m = /^NF(\d{4})(?:-|$)/i.exec(String(o.id || ''));
+      if(m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return 'NF' + String(max + 1).padStart(4, '0');
+  }
+
+  function nextSubId(baseId){
+    var base = String(baseId || '').split('-')[0];
+    var max = 0;
+    state.orders.forEach(function(o){
+      var m = new RegExp('^' + base + '-(\\d+)$', 'i').exec(String(o.id || ''));
+      if(m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return base + '-' + (max + 1);
+  }
+
+  function addSubOrder(){
+    var o = currentOrder();
+    if(!o) return;
+    var newId = nextSubId(o.id);
+    openNewOrder({
+      id: newId, date: todayISO(), owner: o.owner || '', customer: o.customer || '',
+      fabricOwner: o.fabricOwner || '', fabricName: o.fabricName || '',
+      qty: 0, items: [],
+      groups: [{shipped: '', costPrice: isEmpty(o.costPrice) ? '' : o.costPrice, settleMeters: '', settlePrice: ''}],
+      otherCost: isEmpty(o.otherCost) ? '' : o.otherCost,
+      invoiceAmount: '', paidAmount: '',
+      fabricFactory: o.fabricFactory || '', garmentFactory: o.garmentFactory || '', remark: ''
+    });
+  }
+
+  function createOrderFromDraft(){
+    var d = state.newOrder;
+    if(!d) return;
+    var id = String(d.id || '').trim().toUpperCase();
+    if(!/^NF\d{4}(-\d+)?$/.test(id)){ toast('单号格式应为 NF0019 或 NF0012-1'); return; }
+    if(resolveOrder(id)){ toast('单号 ' + id + ' 已存在'); return; }
+
+    var items = (d.items || []).map(function(it){
+      return {color: String(it.color || '').trim(), meters: round2(num(it.meters))};
+    }).filter(function(it){ return it.color || it.meters > 0; });
+
+    var groups = (d.groups || []).slice(0, MAX_GROUPS).map(function(g){
+      g = g || {};
+      return {
+        shipped: round2(num(g.shipped)), costPrice: round2(num(g.costPrice)),
+        settleMeters: round2(num(g.settleMeters)), settlePrice: round2(num(g.settlePrice)),
+        billNo: g.billNo === null || g.billNo === undefined ? '' : String(g.billNo).trim()
+      };
+    }).filter(function(g){ return g.shipped || g.costPrice || g.settleMeters || g.settlePrice; });
+
+    var order = {
+      id: id,
+      date: d.date || todayISO(),
+      owner: String(d.owner || '').trim(),
+      customer: String(d.customer || '').trim(),
+      fabricOwner: String(d.fabricOwner || '').trim(),
+      fabricName: String(d.fabricName || '').trim(),
+      qty: items.length ? sumMeters(items) : round2(num(d.qty)),
+      items: items,
+      groups: groups,
+      shipped: 0, costPrice: 0, settleMeters: 0, settlePrice: 0,
+      otherCost: round2(num(d.otherCost)),
+      invoiceAmount: round2(num(d.invoiceAmount)),
+      paidAmount: round2(num(d.paidAmount)),
+      fabricFactory: String(d.fabricFactory || '').trim(),
+      garmentFactory: String(d.garmentFactory || '').trim(),
+      remark: String(d.remark || '').trim()
+    };
+    syncGroupTotals(order);
+    state.orders.push(order);
+    persistNow();
+    hideOverlay('#sheetOrder', '#bdOrder');
+    state.sheet = null;
+    state.newOrder = null;
+    renderContent(true);
+    toast('已创建 ' + id);
+  }
+
+  function deleteCurrentOrder(){
+    var sheet = state.sheet;
+    if(!sheet || sheet.type !== 'order') return;
+    var o = resolveOrder(sheet.id);
+    if(!o) return;
+    if(!window.confirm('删除 ' + o.id + ' ？删除后不可恢复。')) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    state.orders = state.orders.filter(function(x){ return x.id !== o.id; });
+    persistNow();
+    hideOverlay('#sheetOrder', '#bdOrder');
+    state.sheet = null;
+    renderContent();
+    toast('已删除 ' + o.id);
+  }
+
+  /* ---------- sub sheet ---------- */
+  function openSub(type){
+    var sheet = state.sheet;
+    if(type === 'me'){
+      state.sub = {type: 'me'};
+    } else {
+      if(!sheet || sheet.type !== 'order') return;
+      var id = sheet.mode === 'new' ? NEW_ID : sheet.id;
+      var o = resolveOrder(id);
+      if(!o) return;
+      if(DETAILS[type]){
+        state.sub = {
+          type: type,
+          id: id,
+          draft: isAdmin() ? detailDraftFor(o, DETAILS[type]) : null
+        };
+      } else if(type === 'remark'){
+        state.sub = {type: 'remark', id: id};
+      }
+    }
+    renderSubSheet();
+    showOverlay('#sheetSub', '#bdSub');
+  }
+
+  function closeSub(){
+    if(!state.sub) return;
+    hideOverlay('#sheetSub', '#bdSub');
+    state.sub = null;
+  }
+
+  function renderItemRows(){
+    var sub = state.sub;
+    if(!sub || !DETAILS[sub.type] || !sub.draft) return;
+    var cfg = DETAILS[sub.type];
+    var rows = $('#itemRows');
+    if(!rows) return;
+    var addBtn = $('[data-sub-act="add-item"]');
+    if(addBtn) addBtn.classList.toggle('hidden', cfg.kind === 'pair' && sub.draft.length >= MAX_GROUPS);
+    if(!sub.draft.length){
+      rows.innerHTML = '<div class="nil pad-sm">暂无明细，点下面加一行</div>';
+      updateItemsTotal();
+      return;
+    }
+    if(cfg.kind === 'pair'){
+      rows.innerHTML = sub.draft.map(function(g, i){
+        return '<div class="item-row pair" data-idx="' + i + '">' +
+          '<input class="num" data-item="' + cfg.qtyKey + '" type="text" inputmode="decimal" value="' + esc(isEmpty(g[cfg.qtyKey]) ? '' : g[cfg.qtyKey]) + '" placeholder="0" autocomplete="off" enterkeyhint="next">' +
+          '<input class="num" data-item="' + cfg.priceKey + '" type="text" inputmode="decimal" value="' + esc(isEmpty(g[cfg.priceKey]) ? '' : g[cfg.priceKey]) + '" placeholder="0" autocomplete="off" enterkeyhint="done">' +
+          '<button type="button" class="item-del" data-sub-act="del-item" data-idx="' + i + '" aria-label="删除这一行">' + ICON.close + '</button>' +
+        '</div>';
+      }).join('');
+    } else {
+      rows.innerHTML = sub.draft.map(function(it, i){
+        return '<div class="item-row" data-idx="' + i + '">' +
+          '<input data-item="color" type="text" value="' + esc(it.color) + '" placeholder="' + esc(cfg.labelPH) + '" autocomplete="off" enterkeyhint="next">' +
+          '<input class="num" data-item="meters" type="text" inputmode="decimal" value="' + esc(it.meters) + '" placeholder="0" autocomplete="off" enterkeyhint="done">' +
+          '<button type="button" class="item-del" data-sub-act="del-item" data-idx="' + i + '" aria-label="删除这一行">' + ICON.close + '</button>' +
+        '</div>';
+      }).join('');
+    }
+    updateItemsTotal();
+  }
+
+  function updateItemsTotal(){
+    var sub = state.sub;
+    if(!sub || !sub.draft || !DETAILS[sub.type]) return;
+    var cfg = DETAILS[sub.type];
+    if(cfg.kind === 'pair'){
+      var st = pairStats(sub.draft, cfg.qtyKey, cfg.priceKey);
+      var t0 = $('#itemTotal'); if(t0) t0.textContent = fmtNum(st.qty) + ' ' + cfg.unit;
+      var a0 = $('#itemAvg'); if(a0) a0.textContent = fmtNum(st.avg);
+      return;
+    }
+    var t = $('#itemTotal');
+    if(t) t.textContent = fmtNum(sumMeters(sub.draft)) + ' ' + cfg.unit;
+  }
+
+  function renderSubSheet(){
+    var sub = state.sub;
+    if(!sub) return;
+    var inner = document.querySelector('#sheetSub .sheet-inner');
+    var head = $('#subHead'), body = $('#subBody'), foot = $('#subFoot');
+    var admin = isAdmin();
+
+    if(sub.type === 'me'){
+      var p = state.session ? state.session.phone : '';
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">菜单</div></div>' +
+        '<button type="button" class="close-btn" data-close="sub" aria-label="关闭">' + ICON.close + '</button>';
+      var menuRows = '';
+      if(admin){
+        menuRows += menuRowHTML('import', ICON.upload, '导入 Excel', '');
+      }
+      menuRows += menuRowHTML('export', ICON.download, '导出 PDF', visibleOrders().length + ' 单');
+      if(admin){
+        menuRows += menuRowHTML('users', ICON.user, '账号管理', '');
+        menuRows += menuRowHTML('backup', ICON.archive, '数据备份', '');
+      }
+      menuRows += menuRowHTML('', ICON.info, '版本', 'v' + APP_VERSION);
+      body.innerHTML = '<div class="me-card">' +
+          '<div class="me-avatar">' + (admin ? '管' : esc(p.slice(-2))) + '</div>' +
+          '<div><div class="me-phone">' + esc(maskPhone(p)) + '</div>' +
+          '<div class="me-role">' + (admin ? '管理员 · 可修改数据' : '成员 · 仅查看') + '</div></div>' +
+        '</div>' +
+        '<div class="menu-list">' + menuRows + '</div>';
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn danger" data-sub-act="logout">退出登录</button>';
+      return;
+    }
+
+    var o = resolveOrder(sub.id);
+    if(!o){ closeSub(); return; }
+    var ref = sub.id === NEW_ID ? '新订单' : o.id;
+
+    if(DETAILS[sub.type]){
+      var cfg = DETAILS[sub.type];
+      var items = admin ? sub.draft : detailRows(o, cfg);
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">' + cfg.title + '</div><div class="sh-sub mono">' + esc(ref) + '</div></div>' +
+        '<button type="button" class="close-btn" data-close="sub" aria-label="关闭">' + ICON.close + '</button>';
+      if(admin){
+        if(cfg.kind === 'pair'){
+          var pst = pairStats(items, cfg.qtyKey, cfg.priceKey);
+          body.innerHTML = '<div class="item-head pair"><span>' + esc(cfg.qtyLabel) + '</span><span class="num">' + esc(cfg.priceLabel) + '</span><span></span></div>' +
+            '<div id="itemRows"></div>' +
+            '<button type="button" class="add-row" data-sub-act="add-item">' + ICON.plus + '<span>加一行</span></button>' +
+            '<div class="item-total"><span>合计</span><b id="itemTotal">' + fmtNum(pst.qty) + ' ' + cfg.unit + '</b></div>' +
+            '<div class="item-avg"><span>' + esc(cfg.priceLabel) + '均价</span><b id="itemAvg">' + fmtNum(pst.avg) + '</b></div>';
+        } else {
+          body.innerHTML = '<div class="item-head"><span>' + esc(cfg.labelPH) + '</span><span class="num">' + esc(cfg.numPH) + '</span><span></span></div>' +
+            '<div id="itemRows"></div>' +
+            '<button type="button" class="add-row" data-sub-act="add-item">' + ICON.plus + '<span>加一行</span></button>' +
+            '<div class="item-total"><span>合计</span><b id="itemTotal">' + fmtNum(sumMeters(items)) + ' ' + cfg.unit + '</b></div>';
+        }
+        renderItemRows();
+        foot.classList.remove('hidden'); inner.classList.add('has-foot');
+        foot.innerHTML = '<button type="button" class="btn primary" data-sub-act="save-items">' + cfg.tip + '</button>';
+      } else if(cfg.kind === 'pair'){
+        var vst = pairStats(items, cfg.qtyKey, cfg.priceKey);
+        body.innerHTML = items.length
+          ? items.map(function(g){
+              return '<div class="item-line"><span>' + esc(cfg.qtyLabel) + ' ' + fmtNum(num(g[cfg.qtyKey])) + ' ' + cfg.unit + '</span><span class="m">' + esc(cfg.priceLabel) + ' ' + fmtNum(num(g[cfg.priceKey])) + '</span></div>';
+            }).join('') +
+            '<div class="item-total"><span>合计</span><b>' + fmtNum(vst.qty) + ' ' + cfg.unit + '</b></div>' +
+            '<div class="item-avg"><span>' + esc(cfg.priceLabel) + '均价</span><b>' + fmtNum(vst.avg) + '</b></div>'
+          : '<div class="nil pad">暂无明细</div>';
+        foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      } else {
+        body.innerHTML = items.length
+          ? items.map(function(it){
+              return '<div class="item-line"><span>' + esc(it.color || '—') + '</span><span class="m">' + fmtNum(num(it.meters)) + ' ' + cfg.unit + '</span></div>';
+            }).join('') +
+            '<div class="item-total"><span>合计</span><b>' + fmtNum(sumMeters(items)) + ' ' + cfg.unit + '</b></div>'
+          : '<div class="nil pad">暂无明细</div>';
+        foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      }
+      return;
+    }
+
+    if(sub.type === 'remark'){
+      var remark = String(o.remark || '').trim();
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">备注</div><div class="sh-sub mono">' + esc(ref) + '</div></div>' +
+        '<button type="button" class="close-btn" data-close="sub" aria-label="关闭">' + ICON.close + '</button>';
+      if(admin){
+        body.innerHTML = '<textarea id="remarkInput" class="remark-input" placeholder="填写备注…">' + esc(remark) + '</textarea>';
+        foot.classList.remove('hidden'); inner.classList.add('has-foot');
+        foot.innerHTML = '<button type="button" class="btn primary" data-sub-act="save-remark">保存</button>';
+      } else {
+        body.innerHTML = remark ? '<div class="remark-text">' + esc(remark) + '</div>' : '<div class="nil pad">暂无备注</div>';
+        foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      }
+    }
+  }
+
+  function saveItemsFromDraft(){
+    var sub = state.sub;
+    if(!sub || !DETAILS[sub.type] || !sub.draft) return;
+    var cfg = DETAILS[sub.type];
+    var o = resolveOrder(sub.id);
+    if(!o) return;
+    if(cfg.kind === 'pair'){
+      var gs = sub.draft.slice(0, MAX_GROUPS).map(function(g){
+        return {
+          shipped: round2(num(g.shipped)),
+          costPrice: round2(num(g.costPrice)),
+          settleMeters: round2(num(g.settleMeters)),
+          settlePrice: round2(num(g.settlePrice)),
+          billNo: g.billNo === null || g.billNo === undefined ? '' : String(g.billNo).trim()
+        };
+      }).filter(function(g){ return g.shipped || g.costPrice || g.settleMeters || g.settlePrice; });
+      o.groups = gs;
+      syncGroupTotals(o);
+    } else {
+      var cleaned = sub.draft.map(function(it){
+        return {color: String(it.color || '').trim(), meters: round2(num(it.meters))};
+      }).filter(function(it){ return it.color || it.meters > 0; });
+      o[cfg.arr] = cleaned;
+      o[cfg.field] = sumMeters(cleaned);
+    }
+    if(sub.id !== NEW_ID){
+      persistNow();
+      renderContent();
+    }
+    closeSub();
+    if(state.sheet && state.sheet.type === 'order') renderOrderSheet();
+    toast('已保存，' + cfg.sync + '已更新');
+  }
+
+  function saveRemarkFromDraft(){
+    var sub = state.sub;
+    if(!sub || sub.type !== 'remark') return;
+    var o = resolveOrder(sub.id);
+    if(!o) return;
+    var ta = $('#remarkInput');
+    o.remark = ta ? ta.value.trim() : '';
+    if(sub.id !== NEW_ID){
+      persistNow();
+      renderContent();
+    }
+    closeSub();
+    if(state.sheet && state.sheet.type === 'order') renderOrderSheet();
+    toast('备注已保存');
+  }
+
+  /* ---------- menu / top sheet ---------- */
+  function menuRowHTML(act, icon, label, meta){
+    var inner = '<span class="menu-ico">' + icon + '</span>' +
+      '<span class="menu-label">' + label + '</span>' +
+      (meta ? '<span class="menu-meta">' + esc(meta) + '</span>' : '');
+    if(!act){
+      return '<div class="menu-row static">' + inner + '</div>';
+    }
+    return '<button type="button" class="menu-row" data-menu-act="' + act + '">' + inner +
+      '<svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
+    '</button>';
+  }
+
+  function onMenuAct(act){
+    if(act === 'import'){ openTopImport(); }
+    else if(act === 'export'){
+      var list = visibleOrders();
+      if(!list.length){ toast('暂无数据可导出'); return; }
+      openTopExport(list);
+    }
+    else if(act === 'users'){ openTopUsers(); }
+    else if(act === 'backup'){ openTopBackup(); }
+  }
+
+  function openTopUsers(){
+    if(!isAdmin()) return;
+    closeSub();
+    state.top = {type: 'users', users: null, err: '', msg: ''};
+    renderTopSheet();
+    showOverlay('#sheetTop', '#bdTop');
+    apiCall('users', {token: state.session.token}).then(function(j){
+      if(!state.top || state.top.type !== 'users') return;
+      if(j.ok){ state.top.users = j.users || []; }
+      else if(j.err === 'unauthorized' || j.err === 'forbidden'){ closeTop(); onSessionLost(); return; }
+      else { state.top.err = '加载失败，请检查网络'; }
+      renderTopSheet();
+    });
+  }
+
+  function openTopBackup(){
+    if(!isAdmin()) return;
+    closeSub();
+    state.top = {type: 'backup'};
+    renderTopSheet();
+    showOverlay('#sheetTop', '#bdTop');
+  }
+
+  function exportBackup(){
+    var data = {type: 'fp-backup', version: 1, exportedAt: new Date().toISOString(), orders: state.orders};
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    var d = new Date();
+    var name = '面料进度表备份_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){}
+    }, 5000);
+    toast('备份已导出（' + state.orders.length + ' 单）');
+  }
+
+  function handleBackupFile(file){
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var j = JSON.parse(String(reader.result || ''));
+        var arr = Array.isArray(j) ? j : (j && Array.isArray(j.orders) ? j.orders : null);
+        if(!arr) throw new Error('bad backup');
+        arr = arr.map(function(o){ return normalizeGroups(o); });
+        if(!window.confirm('将用备份覆盖云端全部订单（' + arr.length + ' 条），继续？')) return;
+        state.orders = arr;
+        state.loaded = true;
+        persistNow();
+        closeTop();
+        renderContent(true);
+        toast('已恢复 ' + arr.length + ' 单');
+      }catch(e){
+        toast('备份文件无法识别');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function openTopExport(list){
+    var sel = {};
+    list.forEach(function(o){ sel[o.id] = true; });
+    state.top = {type: 'export', sel: sel};
+    closeSub();
+    renderTopSheet();
+    showOverlay('#sheetTop', '#bdTop');
+  }
+
+  function openTopImport(){
+    state.top = {type: 'import', step: 'pick', fileName: '', fileSize: 0, result: null, error: ''};
+    renderTopSheet();
+    showOverlay('#sheetTop', '#bdTop');
+  }
+  function closeTop(){
+    hideOverlay('#sheetTop', '#bdTop');
+    state.top = null;
+    dragDepth = 0;
+    document.body.classList.remove('dragging-file');
+  }
+
+  function renderTopSheet(){
+    var t = state.top;
+    if(!t) return;
+    var inner = document.querySelector('#sheetTop .sheet-inner');
+    var head = $('#topHead'), body = $('#topBody'), foot = $('#topFoot');
+    var closeBtn = '<button type="button" class="close-btn" data-close="top" aria-label="关闭">' + ICON.close + '</button>';
+
+    if(t.type === 'users'){
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">账号管理</div><div class="sh-sub">可登录的手机号</div></div>' + closeBtn;
+      var uHtml = '<div class="ex-bar"><span class="ex-count">已授权 ' + (t.users ? t.users.length : 0) + ' 个手机号</span></div>' +
+        '<div class="us-add">' +
+          '<input id="userPhoneInput" class="us-input" type="tel" inputmode="numeric" maxlength="11" placeholder="输入 11 位手机号" autocomplete="off">' +
+          '<button type="button" class="us-btn" data-top-act="users-add">添加</button>' +
+        '</div>' +
+        '<div class="us-msg" id="userMsg">' + esc(t.msg || '') + '</div>';
+      if(t.err){
+        uHtml += '<div class="import-err">' + esc(t.err) + '</div>';
+      } else if(!t.users){
+        uHtml += '<div class="import-loading">正在加载…</div>';
+      } else {
+        uHtml += '<div class="ex-list">' + t.users.map(function(u){
+          var isAdm = u.role === 'admin';
+          return '<div class="us-row">' +
+            '<span class="us-phone">' + esc(u.phone) + '</span>' +
+            '<span class="us-tag' + (isAdm ? ' adm' : '') + '">' + (isAdm ? '管理员' : '成员') + '</span>' +
+            (isAdm ? '' : '<button type="button" class="us-del" data-top-act="users-del" data-phone="' + esc(u.phone) + '">移除</button>') +
+          '</div>';
+        }).join('') + '</div>';
+      }
+      body.innerHTML = uHtml;
+      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      return;
+    }
+
+    if(t.type === 'backup'){
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">数据备份</div><div class="sh-sub">共 ' + state.orders.length + ' 单</div></div>' + closeBtn;
+      body.innerHTML =
+        '<div class="bk-acts">' +
+          '<button type="button" class="btn primary" data-top-act="backup-export">导出备份文件</button>' +
+          '<label class="btn secondary bk-file">从备份恢复<input type="file" id="backupFile" accept=".json,application/json"></label>' +
+        '</div>';
+      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      return;
+    }
+
+    if(t.type === 'export'){
+      var vis = visibleOrders();
+      var isFactory = state.page === 'factory';
+      var picked = 0;
+      vis.forEach(function(o){ if(t.sel[o.id]) picked++; });
+      head.innerHTML = '<div class="oh-main"><div class="sh-title">导出 PDF</div><div class="sh-sub">' + (isFactory ? '面料厂' : '全部') + ' · 共 ' + vis.length + ' 单</div></div>' + closeBtn;
+      var exRows = vis.map(function(o){
+        var on = !!t.sel[o.id];
+        var main = isFactory ? (o.fabricFactory || '') : (o.customer || '');
+        var sub = [o.date ? shortDate(o.date) : '', o.owner || '', o.fabricName || ''].filter(Boolean).join(' · ');
+        var amtHtml;
+        if(isFactory){
+          amtHtml = '<span class="ex-amt">' + fmtNum(payableOf(o)) + '</span>';
+        } else {
+          var ep = profitOf(o);
+          amtHtml = '<span class="ex-amt ' + profitClass(ep) + '">' + money(ep) + '</span>';
+        }
+        return '<button type="button" class="ex-row' + (on ? ' on' : '') + '" data-top-act="export-toggle" data-id="' + esc(o.id) + '">' +
+          '<span class="ex-box">' + ICON.check + '</span>' +
+          '<span class="ex-main"><span class="ex-id">' + esc(o.id) + (main ? ' · ' + esc(main) : '') + '</span>' +
+            '<span class="ex-sub">' + esc(sub || '—') + '</span></span>' +
+          amtHtml +
+        '</button>';
+      }).join('');
+      body.innerHTML = '<div class="ex-bar">' +
+          '<span class="ex-count">已选 ' + picked + ' / ' + vis.length + ' 单</span>' +
+          '<span class="ex-acts">' +
+            '<button type="button" class="ex-act" data-top-act="export-all">全选</button>' +
+            '<button type="button" class="ex-act" data-top-act="export-none">清空</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="ex-list">' + exRows + '</div>';
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn primary" data-top-act="export-go"' + (picked ? '' : ' disabled') + '>导出所选' + (picked ? ' ' + picked + ' 单' : '') + '</button>';
+      return;
+    }
+
+    /* import */
+    head.innerHTML = '<div class="oh-main"><div class="sh-title">导入 Excel</div><div class="sh-sub">.xlsx / .csv</div></div>' + closeBtn;
+
+    if(t.step === 'pick'){
+      body.innerHTML = '<div class="import-drop">' +
+          '<div class="import-ico">' + ICON.upload + '</div>' +
+          '<div class="import-drop-title">选择 Excel 文件</div>' +
+          '<div class="import-drop-sub">xlsx 或 csv，第一行是表头</div>' +
+          '<div class="import-drop-tip">点这里从电脑里选，也可以把文件直接拖到这里</div>' +
+          '<input type="file" id="importFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">' +
+        '</div>' +
+        (t.error ? '<div class="import-err">' + esc(t.error) + '</div>' : '');
+      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      return;
+    }
+    if(t.step === 'parsing'){
+      body.innerHTML = '<div class="import-loading">正在解析文件…</div>';
+      foot.classList.add('hidden'); foot.innerHTML = ''; inner.classList.remove('has-foot');
+      return;
+    }
+    if(t.step === 'result' && t.result){
+      var res = t.result;
+      var FIELD_LABEL = {id:'单号', date:'日期', owner:'担当', customer:'客户', fabricOwner:'面料担当', fabricName:'面料名称', qty:'下单数', shipped:'发货数', costPrice:'进价', settleMeters:'结账米数', settlePrice:'结账价', otherCost:'其他费用', invoiceAmount:'开票金额', paidAmount:'已付款金额', fabricFactory:'面料厂', garmentFactory:'服装厂', remark:'备注'};
+      var cols = [];
+      Object.keys(FIELD_LABEL).forEach(function(k){
+        if(res.map[k] !== undefined){
+          var h = String((res.headers || [])[res.map[k]] || '').trim();
+          cols.push(h || FIELD_LABEL[k]);
+        }
+      });
+      var preview = res.list.slice(0, 5).map(function(o){
+        var txt = [o.customer, o.owner, o.fabricName].filter(Boolean).join(' · ') || '—';
+        var p = profitOf(o);
+        return '<div class="ip-row">' +
+          '<span class="ip-id">' + esc(o.id) + '</span>' +
+          '<span class="ip-text">' + esc(txt) + '</span>' +
+          '<span class="ip-prof ' + profitClass(p) + '">' + money(p) + '</span>' +
+        '</div>';
+      }).join('');
+      body.innerHTML =
+        '<div class="import-file"><b>' + esc(t.fileName || '未命名文件') + '</b><span>' + Math.max(1, Math.round((t.fileSize || 0) / 1024)) + ' KB</span></div>' +
+        '<div class="import-stats">' +
+          '<span>可导入<b>' + res.list.length + '</b></span>' +
+          '<span>重复跳过<b>' + res.dup + '</b></span>' +
+          '<span>无效跳过<b>' + res.invalid + '</b></span>' +
+        '</div>' +
+        '<div class="import-map">识别列：' + esc(cols.join(' / ') || '—') + '</div>' +
+        (res.list.length
+          ? '<div class="import-sub">预览</div><div class="import-preview">' + preview +
+            (res.list.length > 5 ? '<div class="ip-more">仅预览前 5 条，共 ' + res.list.length + ' 条</div>' : '') + '</div>'
+          : '<div class="import-err">没有可导入的新订单（单号重复或格式不符）</div>');
+      foot.classList.remove('hidden'); inner.classList.add('has-foot');
+      foot.innerHTML = '<button type="button" class="btn secondary" data-top-act="import-reset">重选</button>' +
+        '<button type="button" class="btn primary" data-top-act="import-confirm"' + (res.list.length ? '' : ' disabled') + '>导入 ' + res.list.length + ' 条</button>';
+    }
+  }
+
+  /* ---------- import: parse spreadsheet ---------- */
+  function pad2(n){ return String(n).padStart(2, '0'); }
+
+  var HEADER_RULES = [
+    [/^(面料担当|面料跟单)$/, 'fabricOwner'],
+    [/^(nf单号|nf编号|nf号|单号|订单号|订单编号|编号)$/, 'id'],
+    [/^(日期|下单日期|时间)$/, 'date'],
+    [/^(担当|业务担当|跟单|跟单员|负责人)$/, 'owner'],
+    [/^(客户|客户名称|客户名)$/, 'customer'],
+    [/^(面料名称|品名|面料|品种)$/, 'fabricName'],
+    [/^(下单数|下单米数|下单数量|下单|订单数)$/, 'qty'],
+    [/^(发货数|发货米数|发货数量|发货)$/, 'shipped'],
+    [/^(进价|成本价|成本|单价)$/, 'costPrice'],
+    [/^(结账米数|结帐米数|结算米数|结账数量|结帐数量)$/, 'settleMeters'],
+    [/^(结账价|结帐价|结算价|结账单价|结帐单价)$/, 'settlePrice'],
+    [/^(其他费用|其它费用|其他费|其它费|杂费|额外费用)$/, 'otherCost'],
+    [/^(开票金额|开票|发票金额|发票金额（元）)$/, 'invoiceAmount'],
+    [/^(已付款金额|已付款|付款金额|已付金额|已付)$/, 'paidAmount'],
+    [/^(面料厂|面料厂家|坯布厂)$/, 'fabricFactory'],
+    [/^(服装厂|服装厂家|成衣厂)$/, 'garmentFactory'],
+    [/^(备注|说明|备注说明)$/, 'remark']
+  ];
+  var HEADER_CONTAINS = [
+    ['面料担当', 'fabricOwner'], ['面料厂', 'fabricFactory'], ['服装厂', 'garmentFactory'],
+    ['面料名称', 'fabricName'], ['结账米数', 'settleMeters'], ['结帐米数', 'settleMeters'], ['结算米数', 'settleMeters'],
+    ['结账价', 'settlePrice'], ['结帐价', 'settlePrice'], ['结算价', 'settlePrice'],
+    ['其他费用', 'otherCost'], ['其它费用', 'otherCost'], ['杂费', 'otherCost'],
+    ['开票金额', 'invoiceAmount'], ['发票金额', 'invoiceAmount'], ['开票', 'invoiceAmount'],
+    ['已付款金额', 'paidAmount'], ['已付金额', 'paidAmount'], ['付款金额', 'paidAmount'], ['已付', 'paidAmount'],
+    ['下单', 'qty'], ['发货', 'shipped'], ['进价', 'costPrice'], ['成本', 'costPrice'],
+    ['日期', 'date'], ['客户', 'customer'], ['担当', 'owner'], ['备注', 'remark'],
+    ['单号', 'id'], ['编号', 'id'], ['面料', 'fabricName']
+  ];
+  function normHeader(v){
+    return String(v === null || v === undefined ? '' : v).replace(/\s+/g, '').replace(/[（(].*?[)）]/g, '').replace(/[*＊:：]/g, '').toLowerCase();
+  }
+  function matchHeader(v){
+    var s = normHeader(v);
+    if(!s) return '';
+    for(var i = 0; i < HEADER_RULES.length; i++){ if(HEADER_RULES[i][0].test(s)) return HEADER_RULES[i][1]; }
+    for(var j = 0; j < HEADER_CONTAINS.length; j++){ if(s.indexOf(HEADER_CONTAINS[j][0]) !== -1) return HEADER_CONTAINS[j][1]; }
+    return '';
+  }
+  function mapHeaderRow(row){
+    var map = {};
+    row = row || [];
+    for(var i = 0; i < row.length; i++){
+      var f = matchHeader(row[i]);
+      if(f && map[f] === undefined) map[f] = i;
+    }
+    return map;
+  }
+  function detectHeader(rows){
+    var best = null, lim = Math.min(rows.length, 12);
+    for(var i = 0; i < lim; i++){
+      var m = mapHeaderRow(rows[i]);
+      var score = Object.keys(m).length;
+      if(!best || score > best.score) best = {idx: i, score: score, map: m};
+    }
+    return best && best.score >= 2 && best.map.id !== undefined ? best : null;
+  }
+  function parseImportDate(v){
+    if(v === '' || v === null || v === undefined) return '';
+    var s = String(v).trim();
+    if(!s) return '';
+    if(/^\d+(\.\d+)?$/.test(s)){
+      var n = parseFloat(s);
+      if(n > 20000 && n < 80000){
+        var d = new Date(Date.UTC(1899, 11, 30) + Math.round(n * 86400000));
+        return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+      }
+      if(/^(19|20)\d{6}/.test(s)) return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+      return '';
+    }
+    var m = /^(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})/.exec(s);
+    if(m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    m = /^(\d{1,2})\s*[-\/.月]\s*(\d{1,2})\s*日?$/.exec(s);
+    if(m) return new Date().getFullYear() + '-' + pad2(m[1]) + '-' + pad2(m[2]);
+    return '';
+  }
+  function parseImportNum(v){
+    if(typeof v === 'number') return round2(isFinite(v) ? v : 0);
+    var s = String(v === null || v === undefined ? '' : v).replace(/[,，¥￥\s]/g, '').replace(/[^\d.\-]/g, '');
+    if(!s) return 0;
+    var n = parseFloat(s);
+    return round2(isFinite(n) ? n : 0);
+  }
+  function parseImportText(v){
+    return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+  }
+  function normImportId(v){
+    var s = String(v === null || v === undefined ? '' : v).trim().replace(/\s+/g, '').toUpperCase();
+    s = s.replace(/^NF[\-_\s]+/, 'NF');
+    if(/^\d{1,4}$/.test(s)) s = 'NF' + ('0000' + s).slice(-4);
+    return /^NF\d{4}(-\d+)?$/.test(s) ? s : '';
+  }
+  function rd16(u8, o){ return u8[o] | (u8[o + 1] << 8); }
+  function rd32(u8, o){ return (u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0; }
+  async function inflateRawBytes(bytes){
+    if(typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压 xlsx，请改用 CSV 文件导入');
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    var buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+  async function openZip(bytes){
+    var eocd = -1;
+    var lower = Math.max(0, bytes.length - 65557);
+    for(var i = bytes.length - 22; i >= lower; i--){
+      if(bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06){ eocd = i; break; }
+    }
+    if(eocd === -1) throw new Error('不是有效的 xlsx 文件');
+    var count = rd16(bytes, eocd + 10);
+    var p = rd32(bytes, eocd + 16);
+    var entries = {};
+    for(var n = 0; n < count; n++){
+      if(bytes[p] !== 0x50 || bytes[p + 1] !== 0x4b || bytes[p + 2] !== 0x01 || bytes[p + 3] !== 0x02) break;
+      var method = rd16(bytes, p + 10);
+      var compSize = rd32(bytes, p + 20);
+      var nameLen = rd16(bytes, p + 28);
+      var extraLen = rd16(bytes, p + 30);
+      var commentLen = rd16(bytes, p + 32);
+      var localOff = rd32(bytes, p + 42);
+      var name = new TextDecoder('utf-8').decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      entries[name] = {method: method, compSize: compSize, localOff: localOff};
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return {
+      read: async function(name){
+        var e = entries[name];
+        if(!e) return null;
+        var lo = e.localOff;
+        var fnLen = rd16(bytes, lo + 26);
+        var exLen = rd16(bytes, lo + 28);
+        var start = lo + 30 + fnLen + exLen;
+        var data = bytes.subarray(start, start + e.compSize);
+        if(e.method === 0) return data;
+        if(e.method === 8) return await inflateRawBytes(data);
+        throw new Error('不支持的 xlsx 压缩方式');
+      }
+    };
+  }
+  function colFromRef(ref){
+    var m = /^([A-Z]+)/.exec(String(ref || '').toUpperCase());
+    if(!m) return -1;
+    var s = m[1], n = 0;
+    for(var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function parseXml(text){
+    return new DOMParser().parseFromString(text, 'application/xml');
+  }
+  async function parseXlsx(bytes){
+    var zip = await openZip(bytes);
+    var dec = new TextDecoder('utf-8');
+    var shared = [];
+    var ssB = await zip.read('xl/sharedStrings.xml');
+    if(ssB){
+      var ssDoc = parseXml(dec.decode(ssB));
+      var sis = ssDoc.getElementsByTagName('si');
+      for(var i = 0; i < sis.length; i++){
+        var ts = sis[i].getElementsByTagName('t');
+        var str = '';
+        for(var j = 0; j < ts.length; j++) str += ts[j].textContent || '';
+        shared.push(str);
+      }
+    }
+    var sheetPath = 'xl/worksheets/sheet1.xml';
+    var wbB = await zip.read('xl/workbook.xml');
+    var relsB = await zip.read('xl/_rels/workbook.xml.rels');
+    if(wbB && relsB){
+      var wbDoc = parseXml(dec.decode(wbB));
+      var relDoc = parseXml(dec.decode(relsB));
+      var sheetEl = wbDoc.getElementsByTagName('sheet')[0];
+      if(sheetEl){
+        var rid = sheetEl.getAttribute('r:id') || sheetEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+        var rels = relDoc.getElementsByTagName('Relationship');
+        for(var k = 0; k < rels.length; k++){
+          if(rels[k].getAttribute('Id') === rid){
+            var tgt = rels[k].getAttribute('Target') || '';
+            if(tgt){ sheetPath = tgt.charAt(0) === '/' ? tgt.slice(1) : ('xl/' + tgt.replace(/^\.\//, '')); }
+            break;
+          }
+        }
+      }
+    }
+    var sheetB = await zip.read(sheetPath);
+    if(!sheetB) sheetB = await zip.read('xl/worksheets/sheet1.xml');
+    if(!sheetB) throw new Error('xlsx 里没有找到工作表');
+    var sheetDoc = parseXml(dec.decode(sheetB));
+    var rowEls = sheetDoc.getElementsByTagName('row');
+    var rows = [];
+    for(var r = 0; r < rowEls.length; r++){
+      var cells = rowEls[r].getElementsByTagName('c');
+      var row = [];
+      for(var c = 0; c < cells.length; c++){
+        var cell = cells[c];
+        var col = colFromRef(cell.getAttribute('r'));
+        if(col < 0) col = row.length;
+        var t = cell.getAttribute('t') || '';
+        var val = '';
+        if(t === 'inlineStr'){
+          var its = cell.getElementsByTagName('t');
+          for(var q = 0; q < its.length; q++) val += its[q].textContent || '';
+        } else {
+          var vEl = cell.getElementsByTagName('v')[0];
+          var raw = vEl ? (vEl.textContent || '') : '';
+          if(t === 's') val = shared[parseInt(raw, 10)] || '';
+          else if(t === 'b') val = raw === '1' ? 'TRUE' : 'FALSE';
+          else val = raw;
+        }
+        row[col] = val;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  function parseCsvText(text){
+    var head = text.split(/\r?\n/).slice(0, 5).join('\n');
+    var delim = ',';
+    if((head.match(/\t/g) || []).length > (head.match(/,/g) || []).length) delim = '\t';
+    var rows = [], row = [], cur = '', inQ = false;
+    for(var i = 0; i < text.length; i++){
+      var ch = text.charAt(i);
+      if(inQ){
+        if(ch === '"'){
+          if(text.charAt(i + 1) === '"'){ cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else if(ch === '"'){ inQ = true; }
+      else if(ch === delim){ row.push(cur); cur = ''; }
+      else if(ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if(ch === '\r'){ /* ignore */ }
+      else cur += ch;
+    }
+    if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function decodeCsvBytes(bytes){
+    var b = bytes;
+    if(b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) b = b.subarray(3);
+    try{ return new TextDecoder('utf-8', {fatal: true}).decode(b); }
+    catch(e){
+      try{ return new TextDecoder('gbk').decode(b); }
+      catch(e2){ return new TextDecoder('utf-8').decode(b); }
+    }
+  }
+  async function readSpreadsheetFile(file){
+    var bytes = new Uint8Array(await file.arrayBuffer());
+    if(bytes.length > 8 * 1024 * 1024) throw new Error('文件超过 8MB，请拆分后再导入');
+    var name = String(file.name || '').toLowerCase();
+    if(name.slice(-4) === '.csv' || name.slice(-4) === '.txt') return parseCsvText(decodeCsvBytes(bytes));
+    if(name.slice(-4) === '.xls') throw new Error('旧版 .xls 暂不支持，请在 Excel 里另存为 .xlsx 或 CSV 再导入');
+    if(bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b) return await parseXlsx(bytes);
+    throw new Error('仅支持 .xlsx 或 .csv 文件');
+  }
+  function buildImportCandidates(rows){
+    var hdr = detectHeader(rows);
+    if(!hdr) return {error: '没有识别到表头，至少需要「NF单号」列（可识别日期、担当、客户、面料名称、下单数、发货数、进价、结账米数、结账价等）'};
+    var map = hdr.map;
+    var existing = {};
+    state.orders.forEach(function(o){ existing[o.id] = true; });
+    var seen = {};
+    var list = [], dup = 0, invalid = 0;
+    for(var i = hdr.idx + 1; i < rows.length; i++){
+      var row = rows[i] || [];
+      var hasAny = false;
+      for(var x = 0; x < row.length; x++){ if(String(row[x] === null || row[x] === undefined ? '' : row[x]).trim() !== ''){ hasAny = true; break; } }
+      if(!hasAny) continue;
+      var g = (function(r){ return function(f){ var ci = map[f]; return ci === undefined ? '' : r[ci]; }; })(row);
+      var id = normImportId(g('id'));
+      if(!id){ invalid++; continue; }
+      if(existing[id] || seen[id]){ dup++; continue; }
+      seen[id] = true;
+      var impShipped = parseImportNum(g('shipped'));
+      var impCost = parseImportNum(g('costPrice'));
+      var impSettle = parseImportNum(g('settleMeters'));
+      var impSettlePrice = parseImportNum(g('settlePrice'));
+      var impGroups = (impShipped || impCost || impSettle || impSettlePrice)
+        ? [{shipped: impShipped, costPrice: impCost, settleMeters: impSettle, settlePrice: impSettlePrice}]
+        : [];
+      list.push(normalizeGroups({
+        id: id,
+        date: parseImportDate(g('date')) || todayISO(),
+        owner: parseImportText(g('owner')),
+        customer: parseImportText(g('customer')),
+        fabricOwner: parseImportText(g('fabricOwner')),
+        fabricName: parseImportText(g('fabricName')),
+        qty: parseImportNum(g('qty')),
+        items: [],
+        groups: impGroups,
+        shipped: 0, costPrice: 0, settleMeters: 0, settlePrice: 0,
+        otherCost: parseImportNum(g('otherCost')),
+        invoiceAmount: parseImportNum(g('invoiceAmount')),
+        paidAmount: parseImportNum(g('paidAmount')),
+        fabricFactory: parseImportText(g('fabricFactory')),
+        garmentFactory: parseImportText(g('garmentFactory')),
+        remark: parseImportText(g('remark'))
+      }));
+    }
+    return {map: map, headers: rows[hdr.idx] || [], total: list.length + dup + invalid, list: list, dup: dup, invalid: invalid};
+  }
+
+  async function handleImportFile(file){
+    var t = state.top;
+    if(!t || t.type !== 'import' || !file) return;
+    t.step = 'parsing'; t.error = ''; t.result = null;
+    t.fileName = file.name || '未命名文件'; t.fileSize = file.size || 0;
+    renderTopSheet();
+    await new Promise(function(r){ setTimeout(r, 30); });
+    try{
+      var rows = await readSpreadsheetFile(file);
+      var res = buildImportCandidates(rows);
+      if(res.error){ t.step = 'pick'; t.error = res.error; }
+      else { t.result = res; t.step = 'result'; }
+    }catch(err){
+      t.step = 'pick';
+      t.error = (err && err.message) ? err.message : '文件解析失败，请检查文件格式';
+    }
+    renderTopSheet();
+  }
+
+  function confirmImport(){
+    var t = state.top;
+    if(!t || t.type !== 'import' || !t.result) return;
+    var existing = {};
+    state.orders.forEach(function(o){ existing[o.id] = true; });
+    var added = 0;
+    t.result.list.forEach(function(o){
+      if(!existing[o.id]){ state.orders.push(o); existing[o.id] = true; added++; }
+    });
+    persistNow();
+    closeTop();
+    closeSub();
+    renderContent(true);
+    toast('已导入 ' + added + ' 条订单');
+  }
+
+  /* ---------- export PDF ---------- */
+  var PDF_C = {
+    ink: '#17211c', ink2: '#4a554f', muted: '#8b948e', line: '#e3e5e0', headBg: '#f6f6f3',
+    amber: '#fbecbf', amberInk: '#7a5300', accent: '#1d614c', pos: '#1a7a4d', neg: '#c23b2e'
+  };
+  var PDF_COLS = [
+    {key: 'id', label: 'NF单号', w: 118, mono: true, color: 'accent', bold: true},
+    {key: 'date', label: '日期', w: 106},
+    {key: 'owner', label: '担当', w: 60},
+    {key: 'customer', label: '客户', w: 110},
+    {key: 'fabricOwner', label: '面料担当', w: 96},
+    {key: 'fabricName', label: '面料名称', w: 122},
+    {key: 'qty', label: '下单数', w: 84, align: 'right', amber: true},
+    {key: 'shipped', label: '发货数', w: 80, align: 'right'},
+    {key: 'costPrice', label: '进价', w: 72, align: 'right'},
+    {key: 'settleMeters', label: '结账米数', w: 96, align: 'right'},
+    {key: 'settlePrice', label: '结账价', w: 80, align: 'right'},
+    {key: 'otherCost', label: '其他费用', w: 92, align: 'right'},
+    {key: 'fabricFactory', label: '面料厂', w: 106},
+    {key: 'garmentFactory', label: '服装厂', w: 106},
+    {key: 'profit', label: '利润', w: 132, align: 'right', bold: true},
+    {key: 'remark', label: '备注', w: 164}
+  ];
+  var PDF_COLS_FACTORY = [
+    {key: 'id', label: 'NF单号', w: 260, mono: true, color: 'accent', bold: true},
+    {key: 'fabricFactory', label: '面料厂', w: 420},
+    {key: 'fabricAmt', label: '面料金额', w: 260, align: 'right'},
+    {key: 'invoiceAmount', label: '开票金额', w: 220, align: 'right'},
+    {key: 'paidAmount', label: '已付款金额', w: 220, align: 'right'},
+    {key: 'payable', label: '应付款', w: 244, align: 'right', bold: true}
+  ];
+  function pdfFitText(ctx, text, maxW){
+    text = String(text === null || text === undefined ? '' : text);
+    if(ctx.measureText(text).width <= maxW) return text;
+    var ell = '…';
+    var lo = 0, hi = text.length;
+    while(lo < hi){
+      var mid = Math.ceil((lo + hi) / 2);
+      if(ctx.measureText(text.slice(0, mid) + ell).width <= maxW) lo = mid; else hi = mid - 1;
+    }
+    return lo > 0 ? text.slice(0, lo) + ell : ell;
+  }
+  function pdfHeaderText(list){
+    var parts = ['共 ' + list.length + ' 单'];
+    if(state.page === 'factory'){
+      var due = round2(list.reduce(function(s, o){ return s + payableOf(o); }, 0));
+      parts.push('应付款合计 ' + money(due));
+      var fab = round2(list.reduce(function(s, o){ return s + fabricAmtOf(o); }, 0));
+      parts.push('面料金额合计 ' + money(fab));
+    } else {
+      var total = round2(list.reduce(function(s, o){ return s + profitOf(o); }, 0));
+      parts.push('总利润 ' + money(total));
+    }
+    if(state.ownerFilter) parts.push('担当 ' + state.ownerFilter);
+    if(state.query.trim()) parts.push('搜索「' + state.query.trim() + '」');
+    return parts.join(' · ');
+  }
+  function pdfNowText(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function dataUrlToBytes(u){
+    var bin = atob(String(u).split(',')[1] || '');
+    var out = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function buildPdfPages(list){
+    var cols = state.page === 'factory' ? PDF_COLS_FACTORY : PDF_COLS;
+    var W = 1684, H = 1190, M = 30;
+    var contentW = W - M * 2;
+    var tableTop = 132, headH = 48, rowH = 42, footH = 44;
+    var rowsPerPage = Math.floor((H - tableTop - headH - footH) / rowH);
+    var totalPages = Math.ceil(list.length / rowsPerPage);
+    var fontStack = '"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei","Heiti SC",sans-serif';
+    var monoStack = '"SF Mono",Consolas,"Courier New",monospace';
+    var pages = [];
+    var stamp = pdfNowText();
+    for(var start = 0, pageNo = 1; start < list.length; start += rowsPerPage, pageNo++){
+      var slice = list.slice(start, start + rowsPerPage);
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      if(pageNo === 1){
+        ctx.fillStyle = PDF_C.ink;
+        ctx.font = '600 36px ' + fontStack;
+        ctx.fillText('面料进度表', M, 52);
+        ctx.fillStyle = PDF_C.ink2;
+        ctx.font = '400 19px ' + fontStack;
+        ctx.fillText(pdfHeaderText(list), M, 94);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = PDF_C.muted;
+        ctx.fillText('导出时间 ' + stamp, W - M, 94);
+      } else {
+        ctx.fillStyle = PDF_C.ink;
+        ctx.font = '600 26px ' + fontStack;
+        ctx.fillText('面料进度表（续）', M, 58);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = PDF_C.muted;
+        ctx.font = '400 19px ' + fontStack;
+        ctx.fillText('导出时间 ' + stamp, W - M, 58);
+      }
+      /* table header */
+      ctx.fillStyle = PDF_C.headBg;
+      ctx.fillRect(M, tableTop, contentW, headH);
+      var hx = M;
+      for(var c = 0; c < cols.length; c++){
+        var col = cols[c];
+        var align = col.align === 'right' ? 'right' : 'left';
+        if(col.amber){
+          ctx.fillStyle = PDF_C.amber;
+          ctx.fillRect(hx, tableTop, col.w, headH);
+        }
+        ctx.fillStyle = col.amber ? PDF_C.amberInk : PDF_C.muted;
+        ctx.font = '500 18px ' + fontStack;
+        ctx.textAlign = align;
+        var txh = align === 'right' ? hx + col.w - 10 : hx + 10;
+        ctx.fillText(pdfFitText(ctx, col.label, col.w - 20), txh, tableTop + headH / 2 + 1);
+        hx += col.w;
+      }
+      ctx.strokeStyle = PDF_C.line; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(M, tableTop + headH); ctx.lineTo(M + contentW, tableTop + headH); ctx.stroke();
+      /* rows */
+      var y = tableTop + headH;
+      for(var r = 0; r < slice.length; r++){
+        var o = slice[r];
+        var p = profitOf(o);
+        hx = M;
+        for(var cc = 0; cc < cols.length; cc++){
+          var col2 = cols[cc];
+          var val, color = PDF_C.ink2, fw = col2.bold ? '600 ' : '400 ';
+          if(col2.key === 'profit'){
+            val = money(p);
+            color = p > 0.004 ? PDF_C.pos : (p < -0.004 ? PDF_C.neg : PDF_C.muted);
+          } else if(col2.key === 'fabricAmt'){
+            val = fmtNum(fabricAmtOf(o));
+          } else if(col2.key === 'payable'){
+            val = fmtNum(payableOf(o));
+          } else if(col2.key === 'id'){
+            val = String(o.id || '');
+            color = PDF_C.accent;
+          } else if(col2.key === 'date'){
+            val = shortDate(o.date) || '—';
+          } else if(col2.key === 'qty' || col2.key === 'shipped' || col2.key === 'costPrice' || col2.key === 'settleMeters' || col2.key === 'settlePrice' || col2.key === 'otherCost' || col2.key === 'invoiceAmount' || col2.key === 'paidAmount'){
+            val = fmtNum(o[col2.key]);
+          } else if(col2.key === 'remark'){
+            val = String(o.remark || '').replace(/\s+/g, ' ');
+            if(!val){ val = '—'; color = '#b3bab5'; }
+          } else {
+            val = String(o[col2.key] || '');
+            if(!val){ val = '—'; color = '#b3bab5'; }
+          }
+          ctx.font = fw + '18px ' + (col2.mono ? monoStack : fontStack);
+          ctx.fillStyle = color;
+          ctx.textAlign = col2.align === 'right' ? 'right' : 'left';
+          var tx = col2.align === 'right' ? hx + col2.w - 10 : hx + 10;
+          ctx.fillText(pdfFitText(ctx, val, col2.w - 20), tx, y + rowH / 2 + 1);
+          hx += col2.w;
+        }
+        ctx.strokeStyle = '#eceee9'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(M, y + rowH); ctx.lineTo(M + contentW, y + rowH); ctx.stroke();
+        y += rowH;
+      }
+      /* footer */
+      ctx.fillStyle = PDF_C.muted;
+      ctx.font = '400 17px ' + fontStack;
+      ctx.textAlign = 'left';
+      ctx.fillText('面料进度表 v' + APP_VERSION, M, H - 24);
+      ctx.textAlign = 'right';
+      ctx.fillText('第 ' + pageNo + ' / ' + totalPages + ' 页', W - M, H - 24);
+      pages.push({jpeg: dataUrlToBytes(cv.toDataURL('image/jpeg', 0.92)), w: W, h: H});
+    }
+    return pages;
+  }
+  function strBytes(s){
+    var out = new Uint8Array(s.length);
+    for(var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
+    return out;
+  }
+  function buildPdfFile(pages){
+    var PW = 842, PH = 595;
+    var chunks = [], size = 0, offsets = [];
+    function put(u8){ chunks.push(u8); size += u8.length; }
+    function putStr(s){ put(strBytes(s)); }
+    function startObj(id){ offsets[id] = size; putStr(id + ' 0 obj\n'); }
+    var n = pages.length;
+    putStr('%PDF-1.4\n');
+    put(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+    startObj(1);
+    putStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    var kids = [];
+    for(var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    startObj(2);
+    putStr('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    for(var j = 0; j < n; j++){
+      var pageId = 3 + j * 3, contId = pageId + 1, imgId = pageId + 2;
+      var pg = pages[j];
+      startObj(pageId);
+      putStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> /Contents ' + contId + ' 0 R >>\nendobj\n');
+      var stream = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+      startObj(contId);
+      putStr('<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream\nendobj\n');
+      startObj(imgId);
+      putStr('<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.jpeg.length + ' >>\nstream\n');
+      put(pg.jpeg);
+      putStr('\nendstream\nendobj\n');
+    }
+    var xrefPos = size;
+    var maxId = 2 + n * 3;
+    putStr('xref\n0 ' + (maxId + 1) + '\n');
+    putStr('0000000000 65535 f \n');
+    for(var k = 1; k <= maxId; k++){
+      putStr(('0000000000' + (offsets[k] || 0)).slice(-10) + ' 00000 n \n');
+    }
+    putStr('trailer\n<< /Size ' + (maxId + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+    var out = new Uint8Array(size);
+    var pos = 0;
+    for(var c = 0; c < chunks.length; c++){ out.set(chunks[c], pos); pos += chunks[c].length; }
+    return out;
+  }
+  var exporting = false;
+  function exportPdf(list){
+    if(exporting){ toast('正在生成 PDF…'); return; }
+    if(!list || !list.length){ toast('暂无数据可导出'); return; }
+    exporting = true;
+    var d = new Date();
+    var fileName = '面料进度表_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.pdf';
+    var picker = null;
+    if(typeof window.showSaveFilePicker === 'function'){
+      try{
+        picker = window.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{description: 'PDF 文件', accept: {'application/pdf': ['.pdf']}}]
+        });
+      }catch(e){ picker = null; }
+    }
+    if(picker && typeof picker.then === 'function'){
+      toast('选择保存位置…');
+      picker.then(function(handle){
+        writePdfToHandle(handle, list);
+      }).catch(function(err){
+        if(err && err.name === 'AbortError'){
+          exporting = false;
+          toast('已取消保存');
+        } else {
+          downloadPdf(list, fileName);
+        }
+      });
+    } else {
+      downloadPdf(list, fileName);
+    }
+  }
+
+  function buildPdfBlob(list){
+    var pages = buildPdfPages(list);
+    var bytes = buildPdfFile(pages);
+    return new Blob([bytes], {type: 'application/pdf'});
+  }
+
+  function writePdfToHandle(handle, list){
+    toast('正在生成 PDF…');
+    setTimeout(function(){
+      try{
+        var blob = buildPdfBlob(list);
+        handle.createWritable().then(function(w){
+          return w.write(blob).then(function(){ return w.close(); });
+        }).then(function(){
+          exporting = false;
+          toast('PDF 已保存');
+        }).catch(function(){
+          exporting = false;
+          toast('保存失败，请换个位置重试');
+        });
+      }catch(err){
+        exporting = false;
+        toast('导出失败：' + ((err && err.message) || '未知错误'));
+      }
+    }, 60);
+  }
+
+  function downloadPdf(list, fileName){
+    toast('正在生成 PDF…');
+    setTimeout(function(){
+      try{
+        var blob = buildPdfBlob(list);
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){
+          try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){}
+        }, 5000);
+        toast('PDF 已生成');
+      }catch(err){
+        toast('导出失败：' + ((err && err.message) || '未知错误'));
+      }
+      exporting = false;
+    }, 60);
+  }
+
+  function logout(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; persistNow(); }
+    try{ localStorage.removeItem(K_SESSION); }catch(e){}
+    state.session = null;
+    state.orders = [];
+    state.version = 0;
+    state.loaded = false;
+    state.loading = false;
+    state.query = '';
+    state.view = 'table';
+    state.page = 'all';
+    state.sort = {key: 'id', dir: 1};
+    state.ownerFilter = '';
+    state.sheet = null;
+    state.newOrder = null;
+    $('#searchInput').value = '';
+    closeTop();
+    closeSub();
+    hideOverlay('#sheetOrder', '#bdOrder');
+    $('#phoneInput').value = '';
+    $('#passwordInput').value = '';
+    $('#loginErr').textContent = '';
+    render();
+  }
+
+  /* ---------- events: login ---------- */
+  var loggingIn = false;
+  $('#loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(loggingIn) return;
+    var phone = $('#phoneInput').value.replace(/\D/g, '').slice(0, 11);
+    var pwd = $('#passwordInput').value;
+    $('#phoneInput').value = phone;
+    if(!/^1\d{10}$/.test(phone)){
+      $('#loginErr').textContent = '请输入正确的 11 位手机号账号';
+      return;
+    }
+    loggingIn = true;
+    $('#loginErr').textContent = '正在登录…';
+    apiCall('login', {phone: phone, password: pwd}).then(function(j){
+      if(!j.ok){
+        loggingIn = false;
+        if(j.err === 'bad_phone') $('#loginErr').textContent = '请输入正确的 11 位手机号账号';
+        else if(j.err === 'network') $('#loginErr').textContent = '网络异常，请稍后重试';
+        else $('#loginErr').textContent = '账号或密码不正确';
+        return;
+      }
+      state.session = {phone: j.phone, role: j.role, token: j.token};
+      try{ localStorage.setItem(K_SESSION, JSON.stringify(state.session)); }catch(err){}
+      $('#loginErr').textContent = '';
+      $('#passwordInput').value = '';
+      state.view = 'table';
+      state.page = 'all';
+      state.query = '';
+      state.sort = {key: 'id', dir: 1};
+      state.ownerFilter = '';
+      state.orders = [];
+      state.version = 0;
+      state.loaded = false;
+      state.loading = true;
+      $('#searchInput').value = '';
+      render();
+      apiCall('load', {token: j.token}).then(function(d){
+        loggingIn = false;
+        state.loading = false;
+        if(d.ok){
+          state.version = typeof d.version === 'number' ? d.version : 0;
+          state.orders = Array.isArray(d.orders) ? d.orders.map(normalizeGroups) : [];
+          state.loaded = true;
+          state.loadError = false;
+        } else if(d.err === 'unauthorized' || d.err === 'forbidden'){
+          try{ localStorage.removeItem(K_SESSION); }catch(err2){}
+          state.session = null;
+          $('#loginErr').textContent = '登录失败，请重试';
+          render();
+          return;
+        } else {
+          toast('网络异常，请稍后重试');
+        }
+        render();
+      });
+    });
+  });
+  $('#phoneInput').addEventListener('input', function(){
+    var el = $('#phoneInput');
+    var v = el.value.replace(/\D/g, '').slice(0, 11);
+    if(el.value !== v) el.value = v;
+    if($('#loginErr').textContent) $('#loginErr').textContent = '';
+  });
+  $('#passwordInput').addEventListener('input', function(){
+    if($('#loginErr').textContent) $('#loginErr').textContent = '';
+  });
+
+  /* ---------- events: main ---------- */
+  $('#pageTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-page]');
+    if(!b) return;
+    var p = b.getAttribute('data-page');
+    if(state.page === p) return;
+    state.page = p;
+    state.sort = {key: 'id', dir: 1};
+    var pgs = document.querySelectorAll('#pageTabs button');
+    for(var i = 0; i < pgs.length; i++){
+      pgs[i].classList.toggle('on', pgs[i].getAttribute('data-page') === p);
+    }
+    renderSortBar();
+    renderContent(true);
+  });
+  $('#viewSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-view]');
+    if(!b || state.view === b.getAttribute('data-view')) return;
+    state.view = b.getAttribute('data-view');
+    var segs = document.querySelectorAll('#viewSeg button');
+    for(var i = 0; i < segs.length; i++){
+      segs[i].classList.toggle('on', segs[i].getAttribute('data-view') === state.view);
+    }
+    renderContent(true);
+  });
+  $('#sortBar').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-sort]');
+    if(!b) return;
+    var k = b.getAttribute('data-sort');
+    if(state.sort.key === k) state.sort.dir = -state.sort.dir;
+    else state.sort = {key: k, dir: SORT_FIELDS[k].defDir};
+    renderSortBar();
+    renderContent(true);
+  });
+  $('#searchInput').addEventListener('input', function(e){
+    state.query = e.target.value;
+    renderContent();
+  });
+  $('#menuBtn').addEventListener('click', function(){ openSub('me'); });
+  $('#filterBar').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-owner]');
+    if(!b) return;
+    var v = b.getAttribute('data-owner') || '';
+    if(state.ownerFilter === v) return;
+    state.ownerFilter = v;
+    renderContent(true);
+  });
+  $('#fabAdd').addEventListener('click', function(){
+    openNewOrder({
+      id: nextMainId(), date: todayISO(), owner: '', customer: '', fabricOwner: '', fabricName: '',
+      qty: 0, items: [], groups: [emptyGroup()], otherCost: '',
+      fabricFactory: '', garmentFactory: '', remark: ''
+    });
+  });
+
+  $('#content').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-act');
+    var id = btn.getAttribute('data-id');
+    if(act === 'reload'){
+      state.loading = true;
+      state.loadError = false;
+      render();
+      loadFromCloud(false);
+    }
+    else if(act === 'open') openOrder(id);
+    else if(act === 'items') openSubById('items', id);
+    else if(act === 'ship') openSubById('ship', id);
+    else if(act === 'settle') openSubById('settle', id);
+    else if(act === 'remark') openSubById('remark', id);
+  });
+
+  function openSubById(type, id){
+    var o = resolveOrder(id);
+    if(!o) return;
+    if(DETAILS[type]){
+      state.sub = {
+        type: type,
+        id: id,
+        draft: isAdmin() ? detailDraftFor(o, DETAILS[type]) : null
+      };
+    } else if(type === 'remark'){
+      state.sub = {type: 'remark', id: id};
+    }
+    renderSubSheet();
+    showOverlay('#sheetSub', '#bdSub');
+  }
+
+  /* ---------- events: order sheet ---------- */
+  $('#sheetOrder').addEventListener('click', function(e){
+    if(e.target.closest('[data-close="order"]')){ closeOrder(); }
+  });
+  $('#orderBody').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-act');
+    if(act === 'open-detail') openSub(btn.getAttribute('data-detail'));
+    else if(act === 'open-items') openSub('items');
+    else if(act === 'open-remark') openSub('remark');
+  });
+
+  function onOrderInput(e){
+    var el = e.target.closest ? e.target.closest('[data-field]') : null;
+    if(!el) return;
+    var o = currentOrder();
+    if(!o) return;
+    o[el.getAttribute('data-field')] = el.value;
+    updateProfitUI(o);
+    if(state.sheet && state.sheet.mode !== 'new') scheduleSave();
+  }
+  $('#orderBody').addEventListener('input', onOrderInput);
+  $('#orderBody').addEventListener('change', onOrderInput);
+
+  function onBillInput(e){
+    var el = e.target.closest ? e.target.closest('[data-bill]') : null;
+    if(!el) return;
+    var o = currentOrder();
+    if(!o || !Array.isArray(o.groups)) return;
+    var gi = Number(el.getAttribute('data-bill'));
+    if(!o.groups[gi]) return;
+    o.groups[gi].billNo = el.value;
+    if(state.sheet && state.sheet.mode !== 'new') scheduleSave();
+  }
+  $('#orderBody').addEventListener('input', onBillInput);
+  $('#orderBody').addEventListener('change', onBillInput);
+
+  $('#orderFoot').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-order-act]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-order-act');
+    if(act === 'cancel-new') closeOrder();
+    else if(act === 'create') createOrderFromDraft();
+    else if(act === 'add-sub') addSubOrder();
+    else if(act === 'delete') deleteCurrentOrder();
+  });
+
+  /* ---------- events: sub sheet ---------- */
+  $('#sheetSub').addEventListener('click', function(e){
+    if(e.target.closest('[data-close="sub"]')){ closeSub(); return; }
+    var m = e.target.closest('[data-menu-act]');
+    if(m){ onMenuAct(m.getAttribute('data-menu-act')); return; }
+    var btn = e.target.closest('[data-sub-act]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-sub-act');
+    var sub = state.sub;
+    if(act === 'save-items'){ saveItemsFromDraft(); return; }
+    if(act === 'save-remark'){ saveRemarkFromDraft(); return; }
+    if(act === 'logout'){ logout(); return; }
+    if(!sub || !DETAILS[sub.type] || !sub.draft) return;
+    if(act === 'add-item'){
+      var cfg = DETAILS[sub.type];
+      var focusField;
+      if(cfg.kind === 'pair'){
+        if(sub.draft.length >= MAX_GROUPS){ toast('最多 ' + MAX_GROUPS + ' 行'); return; }
+        sub.draft.push(emptyGroup());
+        focusField = cfg.qtyKey;
+      } else {
+        sub.draft.push({color: '', meters: ''});
+        focusField = 'color';
+      }
+      renderItemRows();
+      var inputs = document.querySelectorAll('#itemRows .item-row input[data-item="' + focusField + '"]');
+      if(inputs.length) inputs[inputs.length - 1].focus();
+    } else if(act === 'del-item'){
+      var idx = Number(btn.getAttribute('data-idx'));
+      if(isFinite(idx)){ sub.draft.splice(idx, 1); renderItemRows(); }
+    }
+  });
+  $('#sheetSub').addEventListener('input', function(e){
+    var el = e.target.closest ? e.target.closest('[data-item]') : null;
+    if(!el) return;
+    var sub = state.sub;
+    if(!sub || !DETAILS[sub.type] || !sub.draft) return;
+    var row = el.closest('.item-row');
+    if(!row) return;
+    var i = Number(row.getAttribute('data-idx'));
+    if(!sub.draft[i]) return;
+    sub.draft[i][el.getAttribute('data-item')] = el.value;
+    updateItemsTotal();
+  });
+
+  /* ---------- events: top sheet ---------- */
+  $('#bdTop').addEventListener('click', closeTop);
+  $('#sheetTop').addEventListener('click', function(e){
+    if(e.target.closest('[data-close="top"]')){ closeTop(); return; }
+    var btn = e.target.closest('[data-top-act]');
+    if(!btn || btn.disabled) return;
+    var act = btn.getAttribute('data-top-act');
+    if(act === 'import-reset'){
+      if(state.top && state.top.type === 'import'){
+        state.top.step = 'pick'; state.top.result = null; state.top.error = '';
+        renderTopSheet();
+      }
+    } else if(act === 'import-confirm'){
+      confirmImport();
+    } else if(act === 'export-toggle'){
+      if(state.top && state.top.type === 'export'){
+        var tid = btn.getAttribute('data-id');
+        if(state.top.sel[tid]) delete state.top.sel[tid];
+        else state.top.sel[tid] = true;
+        renderTopSheet();
+      }
+    } else if(act === 'export-all'){
+      if(state.top && state.top.type === 'export'){
+        visibleOrders().forEach(function(o){ state.top.sel[o.id] = true; });
+        renderTopSheet();
+      }
+    } else if(act === 'export-none'){
+      if(state.top && state.top.type === 'export'){
+        state.top.sel = {};
+        renderTopSheet();
+      }
+    } else if(act === 'export-go'){
+      if(state.top && state.top.type === 'export'){
+        var selMap = state.top.sel;
+        var pickedList = visibleOrders().filter(function(o){ return !!selMap[o.id]; });
+        if(!pickedList.length){ toast('请选择要导出的订单'); return; }
+        closeTop();
+        exportPdf(pickedList);
+      }
+    } else if(act === 'users-add'){
+      if(!state.top || state.top.type !== 'users' || !isAdmin()) return;
+      var inp = $('#userPhoneInput');
+      var phone = inp ? inp.value.replace(/\D/g, '').slice(0, 11) : '';
+      if(inp) inp.value = phone;
+      if(!/^1\d{10}$/.test(phone)){
+        var m0 = $('#userMsg'); if(m0) m0.textContent = '请输入正确的 11 位手机号';
+        return;
+      }
+      state.top.msg = '正在添加…';
+      var m1 = $('#userMsg'); if(m1) m1.textContent = state.top.msg;
+      apiCall('userAdd', {token: state.session.token, phone: phone}).then(function(j){
+        if(!state.top || state.top.type !== 'users') return;
+        if(j.ok){ state.top.users = j.users; state.top.msg = '已添加 ' + phone; }
+        else if(j.err === 'exists'){ state.top.msg = '该手机号已在名单中'; }
+        else if(j.err === 'bad_phone'){ state.top.msg = '请输入正确的 11 位手机号'; }
+        else { state.top.msg = '添加失败，请稍后重试'; }
+        renderTopSheet();
+        if(j.ok){ var i2 = $('#userPhoneInput'); if(i2) i2.value = ''; }
+      });
+    } else if(act === 'users-del'){
+      if(!state.top || state.top.type !== 'users' || !isAdmin()) return;
+      var delPhone = btn.getAttribute('data-phone');
+      if(!delPhone) return;
+      apiCall('userRemove', {token: state.session.token, phone: delPhone}).then(function(j){
+        if(!state.top || state.top.type !== 'users') return;
+        if(j.ok){ state.top.users = j.users; state.top.msg = '已移除 ' + delPhone; }
+        else { state.top.msg = '移除失败，请稍后重试'; }
+        renderTopSheet();
+      });
+    } else if(act === 'backup-export'){
+      if(state.top && state.top.type === 'backup' && isAdmin()) exportBackup();
+    }
+  });
+  $('#topBody').addEventListener('change', function(e){
+    var el = e.target;
+    if(el && el.id === 'importFile' && el.files && el.files[0]) handleImportFile(el.files[0]);
+    if(el && el.id === 'backupFile' && el.files && el.files[0]){
+      var f = el.files[0];
+      el.value = '';
+      handleBackupFile(f);
+    }
+  });
+
+  /* ---------- drag & drop import ---------- */
+  var dragDepth = 0;
+  function importSheetOpen(){
+    return !!(state.top && state.top.type === 'import');
+  }
+  document.addEventListener('dragenter', function(e){
+    if(!importSheetOpen()) return;
+    e.preventDefault();
+    dragDepth++;
+    document.body.classList.add('dragging-file');
+  });
+  document.addEventListener('dragover', function(e){
+    if(!importSheetOpen()) return;
+    e.preventDefault();
+    if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  document.addEventListener('dragleave', function(e){
+    if(!importSheetOpen()) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if(dragDepth === 0 || !e.relatedTarget){
+      dragDepth = 0;
+      document.body.classList.remove('dragging-file');
+    }
+  });
+  document.addEventListener('drop', function(e){
+    if(!importSheetOpen()) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove('dragging-file');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if(files && files.length) handleImportFile(files[0]);
+  });
+
+  /* ---------- events: backdrop & esc ---------- */
+  $('#bdOrder').addEventListener('click', closeOrder);
+  $('#bdSub').addEventListener('click', closeSub);
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(state.top) closeTop();
+    else if(state.sub) closeSub();
+    else if(state.sheet) closeOrder();
+  });
+
+  /* ---------- refresh on return (切回页面时拉最新) ---------- */
+  function refreshOnReturn(){
+    if(!state.session || !state.session.token) return;
+    if(state.loading || state.sheet || state.sub || state.top || saveTimer || savingNow) return;
+    if(document.visibilityState && document.visibilityState !== 'visible') return;
+    loadFromCloud(true);
+  }
+  document.addEventListener('visibilitychange', refreshOnReturn);
+  window.addEventListener('focus', refreshOnReturn);
+  window.addEventListener('pageshow', function(e){ if(e && e.persisted) refreshOnReturn(); });
+
+  /* ---------- init ---------- */
+  (function init(){
+    try{
+      var s = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
+      if(s && s.token && /^1\d{10}$/.test(s.phone || '')) state.session = s;
+    }catch(e){}
+    if(state.session){ state.loading = true; }
+    render();
+    if(state.session){
+      loadFromCloud(false).then(function(){
+        state.loading = false;
+        render();
+      });
+    }
+  })();
+
+  /* ---------- PWA: 离线缓存 + 可安装 ---------- */
+  if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
